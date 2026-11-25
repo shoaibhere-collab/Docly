@@ -2,9 +2,9 @@
 
 A chatbot that answers questions about uploaded documents, with source references.
 
-**Current status:** Steps 1–6 complete — documents are loaded, cut into chunks, turned into
-embeddings, saved to a reusable vector store, and a question can now be answered with the most
-relevant chunks plus the files they came from. The LLM answer step and the chat UI are still to come.
+**Current status:** Steps 1–8 complete — the pipeline runs end to end. A question is embedded,
+matched against the vector store, the best chunks are sent to Gemini as numbered context, and the
+answer comes back with citations to the passages it used. Only the chat UI is left.
 
 | Step | What it does | File | Run it with |
 |---|---|---|---|
@@ -15,6 +15,7 @@ relevant chunks plus the files they came from. The LLM answer step and the chat 
 | 5 | Store embeddings in a reusable on-disk index | `src/vector_store.py` | `python -m src.vector_store` |
 | 6 | Find the chunks that answer a question | `src/retrieval.py` | `python -m src.retrieval "your question"` |
 | 7 | Generate an answer with Google Gemini | `src/llm.py` | `python -m src.llm` |
+| 8 | Ground the answer in retrieved chunks, with citations | `src/rag.py` | `python -m src.rag "your question"` |
 
 Every module can be run on its own, and each one prints a short verification report so you can see
 that it worked before moving on.
@@ -114,7 +115,8 @@ document-ai-rag/
 │   ├── embeddings.py           # Step 4: chunks -> vectors
 │   ├── vector_store.py         # Step 5: vectors -> saved, searchable index
 │   ├── retrieval.py            # Step 6: question -> matching chunks + sources
-│   └── llm.py                  # Step 7: prompt + context -> Gemini answer
+│   ├── llm.py                  # Step 7: prompt + context -> Gemini answer
+│   └── rag.py                  # Step 8: question -> grounded answer + citations
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -129,9 +131,9 @@ Each step hands the next a slightly different shape of the same data:
             loader         chunking       embeddings                              Step 5
 ```
 
-The saved store answers nearest-neighbour lookups today (`VectorStore.search`), and Step 6 wraps
-that into a usable question -> cited chunks function. Writing an answer from those chunks is the
-next step.
+The saved store answers nearest-neighbour lookups (`VectorStore.search`), Step 6 wraps that into a
+question -> cited chunks function, and Step 8 sends those chunks to Gemini as numbered context and
+returns an answer whose `[n]` citations point back at them.
 
 ## Using retrieval
 
@@ -147,6 +149,39 @@ Two settings control it, both at the top of `src/retrieval.py`:
   cannot answer returns nothing instead of a confident guess.
 
 Every result carries its `chunk_id` and `source` file, so any answer built from it can be cited.
+
+## Asking a question (Step 8)
+
+```bash
+python -m src.rag                               # five built-in demo questions
+python -m src.rag "How much is the Growth plan?"   # your own question
+```
+
+This is the whole pipeline in one command:
+
+```
+question -> embed -> retrieve top 4 chunks -> numbered context -> Gemini -> answer with [n] citations
+```
+
+Three rules make the answer trustworthy:
+
+- The prompt lets the model use **only** the numbered context, and tells it to say it does not know
+  when the answer is not there.
+- Every chunk is labelled `[1]`...`[4]`, and the model must cite the number it used. The report
+  prints which passages were sent and which ones were cited.
+- If no chunk reaches `MIN_SCORE`, the model is **not called at all**: you get an honest "I don't
+  know" and no API request is spent.
+
+A citation number that was never in the sent context is reported as a warning - that is the one kind
+of hallucination this script can catch by itself. Whether a sentence is genuinely supported by the
+passage it cites still needs human eyes.
+
+Some questions are only **partly** answerable, and the bot says so instead of guessing. The demo
+question "How quickly does support reply to an urgent ticket?" is the honest example: the FAQ names
+P1-P4 priorities but never states their minute targets, so the answer reports what the documents do
+say (24/7 engineering on-call for P1) and states that the exact timeframe is not in the documents.
+If you need those numbers to be answerable, add them to `documents/customer_support_faq.md` and
+rebuild the store.
 
 ## Documents
 

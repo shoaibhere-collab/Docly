@@ -9,8 +9,8 @@ Where this fits
 Steps 2-6 built a retrieval pipeline that turns a question into a handful of
 relevant, cited chunks. Chunks are not an answer - they are raw material. This
 step is the part that reads those chunks and writes a sentence or two of human
-prose. It is deliberately standalone: `generate_response()` takes any text, so
-wiring it to retrieval is a later step, not this one.
+prose. It stays deliberately standalone: `generate_response()` takes any text,
+so the wiring to retrieval lives in `src/rag.py` (Step 8), not here.
 
 What is an LLM, in one paragraph?
 ---------------------------------
@@ -118,8 +118,26 @@ TRANSIENT_STATUS_CODES = {429, 500, 502, 503, 504}
 # answering from documents wants. Raise it only for creative writing.
 TEMPERATURE = 0.2
 
-# A cap so a runaway reply cannot cost more than expected.
+# A cap so a runaway reply cannot cost more than expected. With thinking turned
+# off below, all of it is available to the answer itself.
 MAX_OUTPUT_TOKENS = 512
+
+# How much hidden "thinking" the model may do before it starts answering.
+#
+# Measured on this account with gemini-3.5-flash: at the default setting the model
+# spent 487 of a 512-token output budget on reasoning nobody sees and returned a
+# 107-character answer cut off mid-sentence (finish_reason MAX_TOKENS). Raising
+# the budget did not help - the thinking grew with it (979 of 1024). With thinking
+# disabled the same prompt finishes cleanly (STOP, 115 answer tokens).
+#
+# Reading four numbered paragraphs and quoting them is not a reasoning task, so
+# the reasoning budget is 0 here: faster, cheaper, and complete answers.
+#
+# Not every model accepts this: gemini-3.5-flash-lite answers it with 400
+# INVALID_ARGUMENT. `generate_response` therefore drops the setting and retries
+# once when a model refuses it, so switching model never breaks the pipeline.
+# Set to None to leave the model's own default alone.
+THINKING_BUDGET = 0
 
 # How long to wait for the network before giving up (seconds).
 TIMEOUT_MS = 60_000
@@ -258,7 +276,11 @@ def create_client(api_key: str | None = None):
 # ---------------------------------------------------------------------------
 # 3. Prompt building
 # ---------------------------------------------------------------------------
-def build_prompt(question: str, context: str | None = None) -> str:
+def build_prompt(
+    question: str,
+    context: str | None = None,
+    require_citations: bool = False,
+) -> str:
     """Combine a question (and optional context) into one prompt string.
 
     When `context` is given, the instructions tell the model to answer *only*
@@ -266,8 +288,10 @@ def build_prompt(question: str, context: str | None = None) -> str:
     document assistant: without it the model happily answers from its own memory
     and can be confidently wrong about your company's policies.
 
-    Step 8 will pass retrieved chunks here; this step just proves the plumbing
-    works with any text.
+    `require_citations` adds one more rule: cite the passage number each claim
+    came from. Step 8 passes numbered chunks and uses those numbers to show the
+    user where the answer came from. It is off by default so a caller with
+    unnumbered context is not told to cite numbers that do not exist.
     """
     question = (question or "").strip()
     if not question:
@@ -276,10 +300,21 @@ def build_prompt(question: str, context: str | None = None) -> str:
     if not context or not context.strip():
         return question
 
-    return (
+    instruction = (
         "You are a helpful assistant for NovaDesk. Answer the question using ONLY "
         "the context below. If the answer is not in the context, say that you "
-        "don't know based on the provided documents.\n"
+        "don't know based on the provided documents."
+    )
+
+    if require_citations:
+        instruction += (
+            "\nCite the passages you use by their number in square brackets, for "
+            "example [1]. Only cite numbers that appear in the context. Answer in "
+            "a few sentences."
+        )
+
+    return (
+        f"{instruction}\n"
         "\n"
         "Context:\n"
         f"{context.strip()}\n"
@@ -326,6 +361,26 @@ def _transport_error_types() -> tuple[type[BaseException], ...]:
     return tuple(types)
 
 
+def _finish_reason(response) -> str | None:
+    """The model's own reason for stopping: "STOP", "MAX_TOKENS", ...
+
+    The SDK returns an enum; its `name` is the readable form. `None` means the
+    response had no candidate at all, which is handled as an empty reply.
+    """
+    candidates = getattr(response, "candidates", None) or []
+    if not candidates:
+        return None
+
+    reason = getattr(candidates[0], "finish_reason", None)
+    return getattr(reason, "name", None) or (str(reason) if reason is not None else None)
+
+
+def _thought_tokens(response) -> int | None:
+    """How many tokens the model spent thinking, for the truncation message."""
+    usage = getattr(response, "usage_metadata", None)
+    return getattr(usage, "thoughts_token_count", None) if usage is not None else None
+
+
 def generate_response(
     prompt: str,
     context: str | None = None,
@@ -333,7 +388,9 @@ def generate_response(
     model: str | None = None,
     temperature: float = TEMPERATURE,
     max_output_tokens: int = MAX_OUTPUT_TOKENS,
+    thinking_budget: int | None = THINKING_BUDGET,
     retry_backoff: float | None = None,
+    require_citations: bool = False,
 ) -> str:
     """Send `prompt` (plus optional `context`) to Gemini and return the reply text.
 
@@ -349,7 +406,8 @@ def generate_response(
         the first attempt, so the traceback points at the real line.
 
     `retry_backoff` overrides the sleep between attempts; the self-test passes 0
-    so it can run instantly.
+    so it can run instantly. `require_citations` asks the model to cite the
+    numbered passages in `context` (Step 8 uses it; Step 7 did not).
     """
     _genai, genai_errors, types = _require_genai()
 
@@ -368,18 +426,33 @@ def generate_response(
     backoff = RETRY_BACKOFF_SECONDS if retry_backoff is None else retry_backoff
     network_errors = _transport_error_types()
 
+    # Built once, then possibly dropped - see the HTTP 400 branch below.
+    thinking = (
+        types.ThinkingConfig(thinking_budget=thinking_budget)
+        if thinking_budget is not None
+        else None
+    )
+    dropped_thinking = False
+
     started = time.perf_counter()
     response = None
 
     try:
         for attempt in range(1, MAX_RETRIES + 1):
+            # The thinking setting is optional, so it is only added when asked for:
+            # a model that does not support it must still get a valid request.
+            extra = {"thinking_config": thinking} if thinking is not None else {}
+
             try:
                 response = client.models.generate_content(
                     model=model,
-                    contents=build_prompt(prompt, context),
+                    contents=build_prompt(
+                        prompt, context, require_citations=require_citations
+                    ),
                     config=types.GenerateContentConfig(
                         temperature=temperature,
                         max_output_tokens=max_output_tokens,
+                        **extra,
                     ),
                 )
                 break
@@ -387,6 +460,17 @@ def generate_response(
             except (genai_errors.ClientError, genai_errors.ServerError) as error:
                 # An HTTP-level error from the API itself. `code` is the status.
                 code = getattr(error, "code", None)
+
+                # Not every model accepts a thinking budget (measured:
+                # gemini-3.5-flash-lite rejects 0 with 400 INVALID_ARGUMENT).
+                # Thinking is an optimisation, not a requirement, so the setting is
+                # dropped and the same request is sent once more. Bounded by
+                # `attempt < MAX_RETRIES`, and only for 400 - a real bad-argument
+                # error will simply fail again and be reported properly.
+                if code == 400 and thinking is not None and attempt < MAX_RETRIES:
+                    thinking = None
+                    dropped_thinking = True
+                    continue
 
                 # Temporary conditions: wait a little and try the same request again.
                 if code in TRANSIENT_STATUS_CODES and attempt < MAX_RETRIES:
@@ -425,12 +509,31 @@ def generate_response(
         # Recorded even when the call fails, so the report never shows a timing
         # left over from an earlier successful call.
         generate_response.last_elapsed = time.perf_counter() - started
+        # True when this model refused the thinking setting, so nothing about the
+        # downgrade is invisible to whoever is debugging.
+        generate_response.last_thinking_dropped = dropped_thinking
 
     if response is None:
         # Unreachable with MAX_RETRIES >= 1: every path above either breaks with
         # a response or raises. The check exists so a misconfiguration reports
         # itself instead of an AttributeError about NoneType.
         raise LLMError("Gemini request finished without a response (internal error).")
+
+    # A reply cut off by the output cap is not an answer - it stops mid-sentence,
+    # and a half sentence reads like a confident wrong answer rather than a
+    # failure. So this is an error with the cause and the fix, never a silent
+    # partial answer. (This is exactly how the Step 8 test caught the thinking
+    # budget eating the whole cap.)
+    finish_reason = _finish_reason(response)
+    if finish_reason == "MAX_TOKENS":
+        raise LLMError(
+            "The answer was cut off: Gemini reached the "
+            f"{max_output_tokens}-token output cap before it finished "
+            "(finish_reason MAX_TOKENS).\n"
+            f"Hidden thinking used: {_thought_tokens(response)} token(s).\n"
+            "Raise max_output_tokens (MAX_OUTPUT_TOKENS in src/llm.py), or keep "
+            "THINKING_BUDGET at 0 so the answer gets the whole budget."
+        )
 
     # `response.text` is None when the reply is blocked or empty (for example by
     # a safety filter) - that is not a crash, but it is not an answer either.
@@ -447,6 +550,7 @@ def generate_response(
 
 # Set by `generate_response` after each call, for the report only.
 generate_response.last_elapsed = 0.0  # type: ignore[attr-defined]
+generate_response.last_thinking_dropped = False  # type: ignore[attr-defined]
 
 
 def _describe_server_error(error, attempts: int, model: str) -> str:
@@ -478,13 +582,23 @@ def _describe_client_error(error, model: str) -> str:
     code = getattr(error, "code", None)
     message = str(getattr(error, "message", "") or error)
 
-    if code in (400, 401, 403):
+    if code in (401, 403):
         # A bad key is the overwhelmingly common cause here.
         return (
-            "Gemini rejected the request: the API key is invalid or not allowed to "
-            "use this API (HTTP 400/401/403).\n"
+            "Gemini rejected the API key (HTTP 401/403): it is invalid, expired, or "
+            "not allowed to use this API.\n"
             "Check that GEMINI_API_KEY in your .env is a current key from "
             f"https://aistudio.google.com/apikey\nDetails: {message}"
+        )
+    if code == 400:
+        # 400 INVALID_ARGUMENT is a problem with the *request*, not the key - for
+        # example an option the chosen model does not support, or a bad model
+        # name. Reporting it as "bad key" sends the reader to the wrong place.
+        return (
+            "Gemini rejected the request as invalid (HTTP 400). The key was "
+            "accepted, so the problem is in what was sent - most often the model "
+            "name in GEMINI_MODEL, or a setting that model does not support.\n"
+            f"Details: {message}"
         )
     if code == 404:
         return (
