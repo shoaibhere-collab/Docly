@@ -204,6 +204,17 @@ class VectorStore:
         with open(store_dir / RECORDS_FILE, encoding="utf-8") as handle:
             records = json.load(handle)
 
+        # The constructor checks vectors-vs-records, but a manifest that
+        # disagrees with both would slip through and only show up as quietly
+        # missing chunks during retrieval.
+        expected_count = manifest.get("count")
+        if expected_count is not None and expected_count != len(records):
+            raise ValueError(
+                f"Store is inconsistent: the manifest says {expected_count} chunks "
+                f"but {len(records)} were read from {RECORDS_FILE} in {store_dir}.\n"
+                "Rebuild it with:  python -m src.vector_store"
+            )
+
         return cls(vectors, records, model_name=manifest.get("model_name", MODEL_NAME))
 
     # -- use ---------------------------------------------------------------
@@ -218,6 +229,17 @@ class VectorStore:
             return []
 
         query = np.asarray(query_vector, dtype="float32").reshape(-1)
+
+        # numpy's own message for a shape mismatch is "matmul: Input operand 1
+        # has a mismatch...", which says nothing about the real cause: the
+        # question was embedded with a different model than the chunks.
+        if query.shape[0] != self.dimension:
+            raise ValueError(
+                f"Query vector has {query.shape[0]} dimensions but the store holds "
+                f"{self.dimension}. The question must be embedded with the same "
+                f"model as the chunks ({self.model_name})."
+            )
+
         scores = self.vectors @ query
 
         # Take the highest scores. `argsort` sorts ascending, so reverse it.

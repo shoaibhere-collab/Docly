@@ -151,12 +151,21 @@ def preview(text: str, length: int = PREVIEW_LENGTH) -> str:
     return flat[:length].rstrip() + "..."
 
 
-def print_results(question: str, results: list[dict]) -> None:
-    """Print one question and its cited hits in a readable block."""
+def print_results(
+    question: str,
+    results: list[dict],
+    min_score: float = MIN_SCORE,
+) -> None:
+    """Print one question and its cited hits in a readable block.
+
+    `min_score` is passed in rather than read from the global, so the message
+    always names the threshold that was actually applied - a custom threshold
+    would otherwise be reported as the default and look like a bug.
+    """
     print(f'Question: "{question}"')
 
     if not results:
-        print(f"  No relevant chunks found (nothing scored {MIN_SCORE} or higher).")
+        print(f"  No relevant chunks found (nothing scored {min_score} or higher).")
         print("  Correct behaviour: the chatbot should say it does not know,")
         print("  rather than invent an answer.\n")
         return
@@ -184,7 +193,10 @@ def main(argv: list[str] | None = None) -> None:
     # -- load the saved index (built in Step 5) ----------------------------
     try:
         store = load_vector_store()
-    except FileNotFoundError as error:
+    except (FileNotFoundError, ValueError) as error:
+        # FileNotFoundError: never built.  ValueError: an old or inconsistent
+        # store (wrong format version, manifest count mismatch). Both are
+        # explained by the message, so neither needs a traceback here.
         print(f"\n{error}")
         return
 

@@ -33,6 +33,30 @@ Which SDK?
 `google-genai` - Google's official, current Python SDK. The older
 `google-generativeai` package is the legacy one and is not used here.
 
+What is retried, and what is not
+--------------------------------
+This is the one design decision in this file worth reading twice.
+
+A retry is a bet that the same request might succeed if sent again. That bet is
+only reasonable for failures that are *outside our code*:
+
+  * a network failure (Wi-Fi dropped, DNS, timeout, TLS reset);
+  * a temporary status from Google (429 rate limit, 500/502/503/504).
+
+A bug *inside our code* - a wrong argument type, a misspelled attribute, a None
+where a string belongs - will fail identically every single time. Retrying it
+three times with a sleep in between does not fix it: it hides it. Worse, if the
+retry handler catches every exception and then prints "check your internet
+connection", a real bug is reported as a network problem, and the actual error
+message and traceback are thrown away. The bug then looks like an outage, and
+the person debugging it goes looking in the wrong place.
+
+So `generate_response()` catches **only** the two families above (see
+`_transport_error_types()`). Anything else is deliberately not caught: Python's
+own traceback names the file and line, which is exactly what is needed to fix
+it. `_check_error_policy()` proves this with fake clients and no network access,
+and its result is printed by `python -m src.llm --check`.
+
 Keeping the key secret
 ----------------------
 An API key is a password that spends your money. The rules this file follows:
@@ -48,12 +72,13 @@ How to run it
 -------------
 From the project root, with the virtual environment activated:
 
-    python -m src.llm           # checks the key, then calls Gemini twice
-    python -m src.llm --check   # checks the key only, no network call
+    python -m src.llm           # error-policy check, then two calls to Gemini
+    python -m src.llm --check   # error-policy check only, no network call
 """
 
 from __future__ import annotations
 
+import importlib
 import os
 import sys
 import time
@@ -81,8 +106,10 @@ DEFAULT_MODEL = "gemini-3.5-flash"
 
 # Transient failures are retried a few times before giving up: rate limits and
 # capacity spikes are temporary conditions on Google's side, and one retry can
-# turn a failed run into a slow one. A bad key is NOT retried - retrying a wrong
-# key just wastes time.
+# turn a failed run into a slow one.
+#
+# These retries apply ONLY to network failures and the status codes below. A bug
+# in our code is never retried - see "What is retried, and what is not" above.
 MAX_RETRIES = 3
 RETRY_BACKOFF_SECONDS = 2
 TRANSIENT_STATUS_CODES = {429, 500, 502, 503, 504}
@@ -103,7 +130,13 @@ class MissingAPIKeyError(RuntimeError):
 
 
 class LLMError(RuntimeError):
-    """Raised for any failure while talking to Gemini, with a readable reason."""
+    """Raised for any failure while talking to Gemini, with a readable reason.
+
+    Only used for failures that are *not* our own bug: a rejected key, an
+    unavailable model, a rate limit, or a network that is down. A mistake in our
+    own code is allowed to raise its own exception, so the traceback stays
+    useful.
+    """
 
 
 # ---------------------------------------------------------------------------
@@ -176,6 +209,27 @@ def redact(text: str, secret: str) -> str:
 # ---------------------------------------------------------------------------
 # 2. Client creation (reusable, so the connection is built once)
 # ---------------------------------------------------------------------------
+def _require_genai():
+    """Import the SDK once, with an actionable message if it is missing.
+
+    Both the client and the generator need it, so the import (and its friendly
+    failure) lives in one place. Without this, a missing package inside
+    `generate_response()` would raise a bare ImportError and look like a crash.
+    """
+    try:
+        from google import genai
+        from google.genai import errors as genai_errors
+        from google.genai import types
+    except ImportError as error:
+        raise ImportError(
+            "google-genai is not installed in this environment.\n"
+            "Install it with:\n"
+            "    python -m pip install --only-binary=:all: google-genai"
+        ) from error
+
+    return genai, genai_errors, types
+
+
 def create_client(api_key: str | None = None):
     """Create and return a Gemini client.
 
@@ -186,20 +240,17 @@ def create_client(api_key: str | None = None):
     `api_key` is optional: pass one explicitly in tests, or omit it to read the
     key from the environment.
     """
-    try:
-        from google import genai
-    except ImportError as error:
-        raise ImportError(
-            "google-genai is not installed in this environment.\n"
-            "Install it with:\n"
-            "    python -m pip install --only-binary=:all: google-genai"
-        ) from error
+    genai, _genai_errors, _types = _require_genai()
 
     key = api_key if api_key is not None else get_api_key()
 
     return genai.Client(
         api_key=key,
         # A timeout stops a stalled connection hanging the whole program.
+        #
+        # No `retry_options` here on purpose: retrying is handled one level up in
+        # `generate_response()`, and two independent retry layers would multiply
+        # (3 x 3 = 9 requests) every time Google hiccups.
         http_options={"timeout": TIMEOUT_MS},
     )
 
@@ -242,6 +293,39 @@ def build_prompt(question: str, context: str | None = None) -> str:
 # ---------------------------------------------------------------------------
 # 4. Generation (the one function the rest of the project will call)
 # ---------------------------------------------------------------------------
+def _transport_error_types() -> tuple[type[BaseException], ...]:
+    """The exception classes that really do mean "the network failed".
+
+    Only these are retried. The list depends on which HTTP library is installed,
+    because `google-genai` works with either `httpx` or its drop-in fork
+    `httpx2` (this machine has only `httpx2`), and their classes are unrelated
+    Python types - `httpx2.ConnectError` is not a subclass of anything in
+    `httpx`. Hard-coding one of them would make the other's errors look like an
+    unknown bug, so both are collected by name.
+
+    `TransportError` is the base class covering ConnectError, ReadError,
+    WriteError, TimeoutException and friends, so one entry per library is enough.
+    """
+    types: list[type[BaseException]] = [
+        # Raised by the standard library / socket layer (DNS, refused, reset).
+        ConnectionError,
+        TimeoutError,
+    ]
+
+    for module_name in ("httpx", "httpx2"):
+        try:
+            module = importlib.import_module(module_name)
+        except ImportError:
+            # Not installed - nothing to catch from it.
+            continue
+
+        transport_error = getattr(module, "TransportError", None)
+        if isinstance(transport_error, type) and issubclass(transport_error, BaseException):
+            types.append(transport_error)
+
+    return tuple(types)
+
+
 def generate_response(
     prompt: str,
     context: str | None = None,
@@ -249,19 +333,25 @@ def generate_response(
     model: str | None = None,
     temperature: float = TEMPERATURE,
     max_output_tokens: int = MAX_OUTPUT_TOKENS,
+    retry_backoff: float | None = None,
 ) -> str:
     """Send `prompt` (plus optional `context`) to Gemini and return the reply text.
 
     Returns a plain string - the answer, not a wrapper object - so callers do not
     need to know anything about the SDK.
 
-    Errors are converted into `LLMError` with a sentence that says what went
-    wrong and what to do about it. A missing key, a wrong key, an exhausted free
-    tier and a dead network are all different problems; lumping them into one
-    "something failed" message costs an hour of guessing.
+    Error policy (see the module docstring for the reasoning):
+
+      * rejected key / unknown model / rate limit  -> `LLMError`, no retry;
+      * 500/502/503/504, 429, and network failures -> retry up to
+        `MAX_RETRIES` times, then `LLMError`;
+      * anything else - a bug in our own code      -> propagates unchanged, on
+        the first attempt, so the traceback points at the real line.
+
+    `retry_backoff` overrides the sleep between attempts; the self-test passes 0
+    so it can run instantly.
     """
-    from google.genai import errors as genai_errors
-    from google.genai import types
+    _genai, genai_errors, types = _require_genai()
 
     if not prompt or not prompt.strip():
         raise ValueError("prompt must not be empty")
@@ -275,44 +365,72 @@ def generate_response(
     # we may not have it, which is fine.
     key_for_redaction = os.environ.get(API_KEY_ENV_VAR, "")
 
+    backoff = RETRY_BACKOFF_SECONDS if retry_backoff is None else retry_backoff
+    network_errors = _transport_error_types()
+
     started = time.perf_counter()
     response = None
 
-    for attempt in range(1, MAX_RETRIES + 1):
-        try:
-            response = client.models.generate_content(
-                model=model,
-                contents=build_prompt(prompt, context),
-                config=types.GenerateContentConfig(
-                    temperature=temperature,
-                    max_output_tokens=max_output_tokens,
-                ),
-            )
-            break
-        except (genai_errors.ClientError, genai_errors.ServerError) as error:
-            code = getattr(error, "code", None)
-
-            # Temporary conditions: wait a little and try the same request again.
-            if code in TRANSIENT_STATUS_CODES and attempt < MAX_RETRIES:
-                time.sleep(RETRY_BACKOFF_SECONDS * attempt)
-                continue
-
-            if isinstance(error, genai_errors.ClientError):
-                raise LLMError(redact(_describe_client_error(error, model), key_for_redaction)) from None
-            raise LLMError(_describe_server_error(error, attempt, model)) from None
-        except Exception as error:  # network down, DNS, TLS, timeout
-            if attempt < MAX_RETRIES:
-                time.sleep(RETRY_BACKOFF_SECONDS * attempt)
-                continue
-            raise LLMError(
-                redact(
-                    "Could not reach Gemini. Check your internet connection and try again.\n"
-                    f"Tried {attempt} times. Details: {type(error).__name__}: {error}",
-                    key_for_redaction,
+    try:
+        for attempt in range(1, MAX_RETRIES + 1):
+            try:
+                response = client.models.generate_content(
+                    model=model,
+                    contents=build_prompt(prompt, context),
+                    config=types.GenerateContentConfig(
+                        temperature=temperature,
+                        max_output_tokens=max_output_tokens,
+                    ),
                 )
-            ) from None
+                break
 
-    elapsed = time.perf_counter() - started
+            except (genai_errors.ClientError, genai_errors.ServerError) as error:
+                # An HTTP-level error from the API itself. `code` is the status.
+                code = getattr(error, "code", None)
+
+                # Temporary conditions: wait a little and try the same request again.
+                if code in TRANSIENT_STATUS_CODES and attempt < MAX_RETRIES:
+                    time.sleep(backoff * attempt)
+                    continue
+
+                if isinstance(error, genai_errors.ClientError):
+                    raise LLMError(
+                        redact(_describe_client_error(error, model), key_for_redaction)
+                    ) from None
+                raise LLMError(
+                    redact(_describe_server_error(error, attempt, model), key_for_redaction)
+                ) from None
+
+            except network_errors as error:
+                # Connection refused, DNS failure, timeout, TLS reset, proxy gone.
+                if attempt < MAX_RETRIES:
+                    time.sleep(backoff * attempt)
+                    continue
+
+                raise LLMError(
+                    redact(
+                        "Could not reach Gemini. Check your internet connection and "
+                        "try again.\n"
+                        f"Tried {attempt} times. Details: "
+                        f"{type(error).__name__}: {error}",
+                        key_for_redaction,
+                    )
+                ) from None
+
+            # NOTE: there is deliberately no `except Exception` here. Any other
+            # exception is a bug in this file or its caller, and it must reach
+            # the surface immediately and unchanged - retrying it would hide it
+            # behind a "network error" message and a traceback pointing nowhere.
+    finally:
+        # Recorded even when the call fails, so the report never shows a timing
+        # left over from an earlier successful call.
+        generate_response.last_elapsed = time.perf_counter() - started
+
+    if response is None:
+        # Unreachable with MAX_RETRIES >= 1: every path above either breaks with
+        # a response or raises. The check exists so a misconfiguration reports
+        # itself instead of an AttributeError about NoneType.
+        raise LLMError("Gemini request finished without a response (internal error).")
 
     # `response.text` is None when the reply is blocked or empty (for example by
     # a safety filter) - that is not a crash, but it is not an answer either.
@@ -324,8 +442,6 @@ def generate_response(
             f"safety filter). Details: {reason}"
         )
 
-    # Attach timing for the report without changing the return type.
-    generate_response.last_elapsed = elapsed  # type: ignore[attr-defined]
     return text
 
 
@@ -387,56 +503,167 @@ def _describe_client_error(error, model: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 5. Report / tests
+# 5. Error-policy self-check (fake clients, no key, no network)
+# ---------------------------------------------------------------------------
+class _StubModels:
+    """Stands in for `client.models`: every call raises the same exception."""
+
+    def __init__(self, error: BaseException, calls: list[int]) -> None:
+        self._error = error
+        self._calls = calls
+
+    def generate_content(self, **_kwargs):
+        self._calls.append(1)
+        raise self._error
+
+
+class _StubClient:
+    """A fake Gemini client that fails on purpose, and counts the attempts."""
+
+    def __init__(self, error: BaseException) -> None:
+        self.calls: list[int] = []
+        self.models = _StubModels(error, self.calls)
+
+
+def _simulated_network_error() -> BaseException:
+    """An exception of the same class the SDK raises when the network is down.
+
+    Uses whichever HTTP library google-genai is actually running on, so the test
+    cannot silently pass by raising something the real code would never see.
+    """
+    for module_name in ("httpx", "httpx2"):
+        try:
+            module = importlib.import_module(module_name)
+        except ImportError:
+            continue
+
+        connect_error = getattr(module, "ConnectError", None)
+        if isinstance(connect_error, type):
+            return connect_error("simulated connection failure")
+
+    return ConnectionError("simulated connection failure")
+
+
+def _check_error_policy() -> list[tuple[str, bool, str]]:
+    """Prove the retry rules with fake clients.
+
+    Returns one (label, passed, detail) row per check. Nothing here touches the
+    network or the API key, so it also runs under `--check`.
+    """
+    checks: list[tuple[str, bool, str]] = []
+
+    # -- 1. A bug in our code must escape immediately, unchanged, un-retried --
+    bug = _StubClient(TypeError("simulated bug in our own code"))
+    try:
+        generate_response("test", client=bug)
+        raised = "nothing"
+    except TypeError:
+        raised = "TypeError"
+    except BaseException as error:
+        raised = type(error).__name__
+
+    checks.append(
+        (
+            "a code bug is raised, not retried",
+            raised == "TypeError" and len(bug.calls) == 1,
+            f"{raised} after {len(bug.calls)} attempt(s)",
+        )
+    )
+
+    # -- 2. A network failure must be retried, then reported as LLMError ------
+    outage = _StubClient(_simulated_network_error())
+    try:
+        generate_response("test", client=outage, retry_backoff=0)
+        escalated = "nothing"
+        message = ""
+    except LLMError as error:
+        escalated = "LLMError"
+        message = str(error)
+    except BaseException as error:
+        escalated = type(error).__name__
+        message = str(error)
+
+    checks.append(
+        (
+            "a network failure is retried, then explained",
+            escalated == "LLMError"
+            and len(outage.calls) == MAX_RETRIES
+            and "internet connection" in message,
+            f"{escalated} after {len(outage.calls)} attempt(s)",
+        )
+    )
+
+    return checks
+
+
+# ---------------------------------------------------------------------------
+# 6. Report / tests
 # ---------------------------------------------------------------------------
 def main(argv: list[str] | None = None) -> None:
     """Check configuration, then exercise the client end to end."""
     argv = sys.argv[1:] if argv is None else argv
     check_only = "--check" in argv
 
+    # Loaded FIRST: otherwise GEMINI_MODEL from .env would not appear in the
+    # settings printed below, and the report would show the wrong model.
+    env_file_found = load_environment()
+
     print("Gemini configuration")
-    print(f"  SDK:                google-genai (official)")
+    print("  SDK:                google-genai (official)")
     print(f"  Model:              {os.environ.get('GEMINI_MODEL', DEFAULT_MODEL)}")
     print(f"  Key source:         {API_KEY_ENV_VAR}")
-    print(f"  .env file found:    {load_environment()} ({ENV_FILE})")
+    print(f"  .env file found:    {env_file_found} ({ENV_FILE})")
 
-    # -- test 1: is a key present? (never printed) -------------------------
+    # -- test 1: the retry rules, proven without a key or a network ----------
+    print("\nError policy (fake clients, no network call):")
+    policy_results = _check_error_policy()
+    for label, passed, detail in policy_results:
+        print(f"  {label:<42} {passed}  ({detail})")
+    policy_ok = all(passed for _, passed, _ in policy_results)
+
+    # -- test 2: is a key present? (never printed) -------------------------
     try:
         api_key = get_api_key()
     except MissingAPIKeyError as error:
-        print(f"  Key loaded:         False")
+        print("  Key loaded:         False")
         print(f"\n{error}")
         sys.exit(1)
 
-    print(f"  Key loaded:         True - {describe_api_key(api_key)}")
+    print(f"\n  Key loaded:         True - {describe_api_key(api_key)}")
 
     if check_only:
         print("\n--check requested: stopping before any network call.")
+        print(f"Error policy verified: {policy_ok}")
+        if not policy_ok:
+            sys.exit(1)
         return
 
-    # -- test 2: does the client build? ------------------------------------
+    # -- test 3: does the client build? ------------------------------------
     try:
         client = create_client(api_key=api_key)
     except Exception as error:
-        print(f"\nFAILED to create the client: {error}")
+        # Reported and stopped, not retried: building a client is local work,
+        # so a failure here is configuration or a bug, never a slow network.
+        # The class name is included so the kind of failure is still visible.
+        print(f"\nFAILED to create the client: {type(error).__name__}: {error}")
         sys.exit(1)
 
     print("  Client created:     True")
 
-    # -- test 3: a real, simple round trip ---------------------------------
+    # -- test 4: a real, simple round trip ---------------------------------
     print('\nTest 1 - connection, plain prompt: "Reply with the single word: ready"')
     try:
-        answer = generate_response("Reply with the single word: ready", client=client)
+        plain_answer = generate_response("Reply with the single word: ready", client=client)
     except LLMError as error:
         print(f"\n  FAILED: {error}")
         print("\nThe key was found but the request did not succeed. Fix the issue")
         print("above and run this module again.")
         sys.exit(1)
 
-    print(f"  Reply:              {answer[:120]!r}")
+    print(f"  Reply:              {plain_answer[:120]!r}")
     print(f"  Round trip:         {generate_response.last_elapsed:.2f}s")
 
-    # -- test 4: a prompt with context, proving context is honoured --------
+    # -- test 5: a prompt with context, proving context is honoured --------
     # A tiny inline context, not the vector store: this step must stay
     # independent of the RAG pipeline.
     context = "NovaDesk was founded in 2019 in Toronto, Canada."
@@ -444,19 +671,30 @@ def main(argv: list[str] | None = None) -> None:
     print(f'\nTest 2 - context handling: "{question}"')
     print(f'  Context:            "{context}"')
 
-    answer = generate_response(question, context=context, client=client)
-    print(f"  Reply:              {answer[:300]!r}")
+    try:
+        context_answer = generate_response(question, context=context, client=client)
+    except LLMError as error:
+        print(f"\n  FAILED: {error}")
+        sys.exit(1)
+
+    print(f"  Reply:              {context_answer[:300]!r}")
 
     # -- verification ------------------------------------------------------
-    grounded = any(word in answer.lower() for word in ("2019", "toronto"))
+    # Each line checks the variable it names. (An earlier version printed
+    # "Plain reply received" using the *second* answer, because the name had
+    # been reused - a label that could report the wrong thing.)
+    grounded = any(word in context_answer.lower() for word in ("2019", "toronto"))
     print("\nVerification:")
-    print(f"  SDK importable:            True")
-    print(f"  Key found in environment:  True")
-    print(f"  Key never printed:         True (only length shown)")
-    print(f"  Client constructed:        True")
-    print(f"  Plain reply received:      {bool(answer)}")
-    print(f"  Reply uses the context:    {grounded}")
-    print(f"  Errors handled, not raised: see the FAILED paths above")
+    print("  SDK importable:             True")
+    print("  Key found in environment:   True")
+    print("  Key never printed:          True (only length shown)")
+    print("  Client constructed:         True")
+    print(f"  Plain reply received:       {bool(plain_answer)}")
+    print(f"  Reply uses the context:     {grounded}")
+    print(f"  Bugs are not retried:       {policy_ok}")
+
+    if not (policy_ok and plain_answer and grounded):
+        sys.exit(1)
 
 
 if __name__ == "__main__":
