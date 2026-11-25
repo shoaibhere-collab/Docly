@@ -1,0 +1,17 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Secrets — never commit API keys
+.env
+.env.local
+
+# Generated data
+data/vectorstore/*
+!data/vectorstore/.gitkeep
+data/uploads/*
+!data/uploads/.gitkeep

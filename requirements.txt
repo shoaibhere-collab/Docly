@@ -1,0 +1,108 @@
+# NovaDesk Document AI — Python dependencies
+#
+# TWO-STEP INSTALL (needed on Python 3.15, which is what this machine runs):
+#
+#   1) python -m pip install --only-binary=:all: --no-deps langchain-core==1.8.4
+#   2) python -m pip install --only-binary=:all: -r requirements.txt
+#
+# WHY the extra flag on step 1:
+#   langchain-core declares `langsmith`, which declares `zstandard`. There is no
+#   ready-made Python 3.15 wheel for zstandard and this machine has no C compiler,
+#   so a normal `pip install langchain-core` tries to build it and fails.
+#   langsmith is only used to send LLM traces to an optional cloud dashboard. The
+#   document loader never imports it, so skipping it is safe. Re-check this when
+#   we reach the LLM step.
+
+# --- Step 1: file and config helpers ---
+python-dotenv==1.1.0
+pypdf==5.4.0
+
+# --- Step 3: text chunking (langchain-text-splitters) ---
+# It imports langchain_core.documents.transformers, which needs `requests`.
+langchain-text-splitters==1.2.0
+requests==2.34.2
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.20
+urllib3==2.8.0
+
+# --- Step 2: dependencies of langchain-core's Document class ---
+# (langchain-core itself is installed by command 1 above)
+pydantic==2.14.4
+pydantic-core==2.50.5
+annotated-types==0.8.0
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+PyYAML==6.0.4
+jsonpatch==1.48
+jsonpointer==3.12
+tenacity==9.2.1
+uuid-utils==1.2.0
+packaging==26.3
+
+# --- Step 4: embeddings (sentence-transformers, all-MiniLM-L6-v2) ---
+# These are large downloads (~127 MB for torch alone) and need the
+# `--only-binary=:all:` flag: there is no C compiler on this machine, so every
+# package must arrive as a ready-made wheel.
+sentence-transformers==6.3.0
+transformers==5.24.1
+tokenizers==0.23.3
+huggingface-hub==2.4.0
+safetensors==0.8.0
+hf-xet==1.8.0
+torch==2.15.0
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+threadpoolctl==3.8.0
+regex==2026.11.23
+fsspec==2026.9.0
+filelock==4.3.1
+networkx==3.7
+sympy==1.14.0
+mpmath==1.3.0
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+tqdm==4.70.1
+rich==15.0.0
+typer==0.29.2
+click==8.5.1
+shellingham==1.5.4
+Pygments==2.21.0
+markdown-it-py==4.3.0
+mdurl==0.1.2
+anyio==4.16.0
+h11==0.16.0
+httpcore2==2.16.2
+httpx2==2.16.2
+truststore==0.10.5
+cloudpickle==3.1.3
+narwhals==2.29.0
+annotated-doc==0.0.7
+colorama==0.4.6
+setuptools==84.2.1
+
+# Windows-only fix, see the note below.
+msvc-runtime==14.51.36231
+
+# NOTE FOR WINDOWS (only needed if the virtual environment is rebuilt):
+#   torch 2.15 needs "VCRUNTIME140_1.dll", which is missing from the Microsoft
+#   Visual C++ runtime installed on this machine (it dates from 2018).
+#   `msvc-runtime` (above) ships a copy of it into .venv\Scripts, but Windows
+#   will not find a DLL there on its own, so register that folder once by
+#   creating this file inside the virtual environment:
+#
+#     .venv\Lib\site-packages\zz_vc_runtime.pth
+#
+#   containing exactly this one line:
+#
+#     import os, sys; os.path.isdir(os.path.join(sys.prefix, "Scripts")) and os.add_dll_directory(os.path.join(sys.prefix, "Scripts"))
+#
+#   Without it, `import torch` fails with "OSError [WinError 126]".
+#   The permanent alternative is installing the "Microsoft Visual C++ 2015-2022
+#   Redistributable (x64)" from Microsoft, which repairs the whole system and
+#   removes the need for any of this.
+#
+#   The first run of `python -m src.embeddings` downloads the ~90 MB model and
+#   caches it in %USERPROFILE%\.cache\huggingface; later runs work offline.
