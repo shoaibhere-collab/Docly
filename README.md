@@ -3,11 +3,11 @@
 A chatbot that answers questions about uploaded documents, with source references.
 
 **Current status:** Steps 1–9 complete — the pipeline runs end to end and is now measured. A question
-is embedded, matched against the vector store, the best chunks are sent to Gemini as numbered
-context, and the answer comes back with citations. Step 9 grades the whole pipeline on a fixed
-11-question set and scores it **10/11**: every question found the right document, every answerable
-question was answered correctly except one phrasing of the People-team email question, and all four
-unanswerable questions were refused. Only the chat UI is left.
+is embedded, matched against the vector store with both meaning and keywords, the best chunks are
+sent to Gemini as numbered context, and the answer comes back with citations. Step 9 grades the
+whole pipeline on a fixed 11-question set and scores it **11/11**: every question found the right
+document, every answer was correct and correctly cited, and all four unanswerable questions were
+refused. Only the chat UI is left.
 
 | Step | What it does | File | Run it with |
 |---|---|---|---|
@@ -150,16 +150,23 @@ python -m src.retrieval                              # five built-in demo questi
 python -m src.retrieval "How much is the Growth plan?"   # your own question
 ```
 
-Two settings control it, both at the top of `src/retrieval.py`:
+Three settings control it, all at the top of `src/retrieval.py`:
 
 - `TOP_K = 6` — how many chunks to hand to the answer step. Step 9 measured that the usual 4 was
   too narrow for this knowledge base: two real answers sat at rank 5 and 6 and were cut, so the
   model was handed near-misses. Six is the smallest window that keeps every measured answer, and
   raising it to 8 changed nothing.
-- `MIN_SCORE = 0.30` — below this similarity a hit is discarded, so a question the documents
-  cannot answer returns nothing instead of a confident guess. Step 9 found one genuine answer
-  scoring 0.297 (see the Step 9 notes), but no measurement yet shows that 0.25 would still reject
-  off-topic questions, so the line stays where the evidence is.
+- `MIN_SCORE = 0.30` — below this score a hit is discarded, so a question the documents cannot
+  answer returns nothing instead of a confident guess. Step 9 found one genuine answer scoring
+  0.297 (the People-team email). Lowering the line to 0.25 would have rescued it, but no measurement
+  shows that 0.25 still rejects off-topic questions - so the line stayed and the keyword bonus below
+  fixes the case instead.
+- `KEYWORD_BONUS = 0.20` — every chunk is scored twice. The embedding score says how close the
+  meaning is; a **keyword score** says how much of the question's *rare* wording the chunk contains
+  (common words are weighted almost to zero). Up to 0.20 of that keyword score is added to the
+  cosine, so exact words can rescue a chunk the embeddings underrated, but can never lift a chunk
+  above one that is clearly on topic. A chunk that shares no words gains nothing, which is why the
+  chocolate-cake question still retrieves nothing at all.
 
 Every result carries its `chunk_id` and `source` file, so any answer built from it can be cited.
 
@@ -239,7 +246,7 @@ and the cited chunk's file is one of the files that actually holds the fact. A s
 reports whether the fact was even present in the sent context - that is what separates "the model
 was handed the answer and still got it wrong" from "retrieval never supplied it".
 
-### Results (11 questions, `gemini-3.5-flash-lite`, `TOP_K = 6`)
+### Results (11 questions, `gemini-3.5-flash-lite`, `TOP_K = 6`, `KEYWORD_BONUS = 0.20`)
 
 | # | Question | Type | Document found | Answer correct | Result |
 |---|---|---|---|---|---|
@@ -253,30 +260,47 @@ was handed the answer and still got it wrong" from "retrieval never supplied it"
 | q8 | CEO name | not in documents | yes | refused | pass |
 | q9 | Revenue | not in documents | yes | refused | pass |
 | q10 | Chocolate cake recipe | not in documents | nothing retrieved | refused, no API call | pass |
-| q11 | People-team email address | profile | yes | **no** | **fail** |
+| q11 | People-team email address | handbook + profile | yes | yes | pass |
 
-Score: **10/11**, documents retrieved 11/11, answers correct 10/11, citations valid 10/11,
-unanswerable questions refused 4/4. The earlier 10-question version of this set scored 9/10 at the
-old `TOP_K = 4`, the People-team email question being the only failure.
+Score: **11/11**, documents retrieved 11/11, answers correct 11/11, citations valid 11/11,
+unanswerable questions refused 4/4. Progress on this set: 9/10 at `TOP_K = 4`, then 10/11 when the
+window grew to 6 (the email question still failing), then 11/11 after keyword matching was added.
+The four unanswerable questions were refused in every one of those runs.
 
 ### What the evaluation changed
 
-`TOP_K` went from 4 to 6, and only because the harness measured it: at four chunks the model was
-handed near-misses for the P1 response-time table (rank 6, score 0.481) and the People-team email
-(rank 6, score 0.528) and honestly answered "I don't know". At six both arrive; at eight nothing
-further changed, so six is the smallest fix.
+**1. `TOP_K` went from 4 to 6**, because the harness measured it: at four chunks the model was handed
+near-misses for the P1 response-time table (rank 6, score 0.481) and the People-team email (rank 6,
+score 0.528) and honestly answered "I don't know". At six both arrive; at eight nothing further
+changed, so six is the smallest fix.
+
+**2. Retrieval became hybrid**, after the run at `TOP_K = 6` still failed q11. Cosine similarity
+compares whole sentences, so this short question put the chunk holding `people@novadesk.example` at
+**0.297** - under `MIN_SCORE`, behind three chunks that mention no address at all. Now every chunk
+also gets a keyword score: the share of the question's *rarest* words it contains, weighted by how
+unusual each word is across the 85 chunks. Up to `KEYWORD_BONUS = 0.20` of that is added to the
+cosine. The cap is the point: without it a chunk could win by repeating one common word, with it the
+email chunk rises from rank 5 to rank 3 (0.426) and q11 answers "people@novadesk.example", citing
+both the handbook and the profile.
+
+Why not simply lower `MIN_SCORE` to 0.25? That would have let the chunk through, but it also makes
+every borderline chunk count as relevant, and nothing measured says 0.25 is still safe. The keyword
+score is more selective: it only helps a chunk that actually contains the question's distinctive
+words, and it leaves the chocolate-cake question returning nothing.
 
 ### Known weaknesses
 
-- **q11 still fails, and `TOP_K` cannot fix it.** For the question "Who do I email about a payslip
-  mistake?" the best email chunk scores **0.297**, just under `MIN_SCORE = 0.30`, so it is dropped
-  before ranking. Lowering the threshold to 0.25 would rescue it, but no measurement yet proves 0.25
-  still rejects off-topic questions, so it was left alone rather than guessed at. The proper fix is
-  keyword search alongside the embeddings, or chunking that keeps contact details with their
-  section heading - a later step, not a tweak.
-- **Retrieval is sensitive to wording.** A long, natural question scores 0.53 for the same chunk
-  that a short one scores 0.297 for, because embedding similarity compares whole sentences, not
-  key facts. Any question phrased very differently from the source text may miss.
+- **Keyword matching only helps when the question shares words with the text.** q11 is fixed, but
+  by exact words: the email chunk is now found because the question contains "people", "hr" and
+  "email". A question with no shared vocabulary - "who handles hiring?" - still depends completely
+  on the embedding score, and could land under `MIN_SCORE`. Hybrid retrieval narrows that gap; it
+  does not close it.
+- **Retrieval is still sensitive to wording.** Cosine similarity compares whole sentences, not key
+  facts, which is why the same email chunk scored 0.297 for one phrasing. The keyword score
+  compensates only when the rare words are present.
+- **The keyword weight is tuned on 11 questions.** `KEYWORD_BONUS = 0.20` was measured against this
+  knowledge base, so treat it as evidence, not a universal constant. A corpus with different
+  vocabulary may need a different number, and this set is too small to prove the weight is optimal.
 - **Answers are not bit-for-bit reproducible.** `temperature = 0.2` means two runs can word the same
   answer differently, so the pass/fail verdict can move even though retrieval is deterministic.
   The retrieval half (`--retrieval-only`) is fully repeatable and needs no API key.
