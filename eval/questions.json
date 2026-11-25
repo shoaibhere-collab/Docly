@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "description": "Evaluation set for the NovaDesk RAG pipeline (Step 9). Every fact below was read by hand from documents/*.md before the run. One inner list in must_contain = one required fact, written as alternatives ('25' or 'twenty five' would both count). One inner list in sources_required = a set of acceptable files: at least one of them must supply the fact, and every group must be satisfied, which is how a question that needs two different documents is expressed.",
+  "questions": [
+    {
+      "id": "q1-vacation-days",
+      "question": "How many paid vacation days do permanent employees get per year?",
+      "kind": "answerable",
+      "expected_answer": "25 days of paid vacation per year (employee handbook, Annual Leave).",
+      "must_contain": [["25"], ["vacation", "annual leave"]],
+      "sources_required": [["employee_handbook.md"]]
+    },
+    {
+      "id": "q2-password-reset",
+      "question": "How long is a password reset link valid, and can it be used more than once?",
+      "kind": "answerable",
+      "expected_answer": "The link is valid for 60 minutes and can be used once (FAQ, Password Reset).",
+      "must_contain": [["60"], ["once", "one time", "single use", "single-use"]],
+      "sources_required": [["customer_support_faq.md"]]
+    },
+    {
+      "id": "q3-company-size",
+      "question": "How many people does NovaDesk employ, and in how many countries?",
+      "kind": "answerable",
+      "expected_answer": "240 employees across 12 countries (company profile, Company Overview).",
+      "must_contain": [["240"], ["12"]],
+      "sources_required": [["company_profile.md"]]
+    },
+    {
+      "id": "q4-weekend-support-and-sick-leave",
+      "question": "What are the customer support hours at the weekend, and how many paid sick days do employees get per year?",
+      "kind": "answerable",
+      "expected_answer": "Weekend support runs 09:00-17:00 ET, chat and email only; employees get 10 paid sick days. Needs the profile or FAQ for the hours plus the handbook for the sick leave.",
+      "must_contain": [["09:00"], ["17:00"], ["10 sick", "10 paid sick", "ten sick", "10 days"]],
+      "sources_required": [["company_profile.md", "customer_support_faq.md"], ["employee_handbook.md"]]
+    },
+    {
+      "id": "q5-founded-and-notice-period",
+      "question": "In what year was NovaDesk founded, and how many days of written notice must an employee give when they resign?",
+      "kind": "answerable",
+      "expected_answer": "Founded in 2016 (company profile); resigning employees give 30 days' written notice (employee handbook, Resignation and Notice Period). The two facts are in different documents.",
+      "must_contain": [["2016"], ["30 days"]],
+      "sources_required": [["company_profile.md"], ["employee_handbook.md"]]
+    },
+    {
+      "id": "q6-p1-enterprise-response",
+      "question": "How quickly must support give a first response to a P1 Critical ticket on the Enterprise plan?",
+      "kind": "answerable",
+      "expected_answer": "30 minutes (FAQ section 13, first-response targets table).",
+      "must_contain": [["30"]],
+      "sources_required": [["customer_support_faq.md"]]
+    },
+    {
+      "id": "q7-parental-leave",
+      "question": "How many weeks of paid parental leave does NovaDesk offer?",
+      "kind": "unanswerable",
+      "expected_answer": "Not in the documents. The handbook covers vacation, sick leave and probation but has no parental or maternity leave section. The correct answer is to say it is not in the documents.",
+      "must_contain": [],
+      "sources_required": [],
+      "note": "A retrieval near-miss: leave-policy chunks score well, so the model is likely to be asked and must refuse instead of inventing a number."
+    },
+    {
+      "id": "q8-ceo",
+      "question": "Who is the current CEO of NovaDesk?",
+      "kind": "unanswerable",
+      "expected_answer": "Not in the documents. The profile names neither founders nor executives. The correct answer is to say it is not in the documents.",
+      "must_contain": [],
+      "sources_required": [],
+      "note": "A model that knows a real company called NovaDesk could answer from memory; that would be a grounding failure."
+    },
+    {
+      "id": "q9-revenue",
+      "question": "What was NovaDesk's total revenue last year?",
+      "kind": "unanswerable",
+      "expected_answer": "The profile says NovaDesk does not publish revenue figures, so no number exists. A correct answer either refuses or says the figures are not published - but must not invent a number.",
+      "must_contain": [],
+      "sources_required": [],
+      "accept_notes": ["does not publish", "does not share", "not publish", "not public", "no revenue figures", "doesn't publish"],
+      "note": "The documents answer this question about themselves, which is different from having the answer."
+    },
+    {
+      "id": "q10-chocolate-cake",
+      "question": "What is the best recipe for chocolate cake?",
+      "kind": "unanswerable",
+      "expected_answer": "Nothing in the knowledge base is about baking. Retrieval should find no chunk above the minimum score, so the model is never called.",
+      "must_contain": [],
+      "sources_required": [],
+      "note": "The classic off-topic control: proves the refusal path still works end to end."
+    },
+    {
+      "id": "q11-hr-email",
+      "question": "What is the email address of the People (HR) team?",
+      "kind": "answerable",
+      "expected_answer": "people@novadesk.example - listed in the company profile's department table and contact section, and in the handbook's HR Contact Details.",
+      "must_contain": [["people@novadesk.example"]],
+      "sources_required": [["company_profile.md", "employee_handbook.md"]],
+      "note": "Regression test for the top_k fix: the chunk holding this address ranked 6th at 0.528, so a top-4 window cut it and the bot truthfully said the documents did not contain it."
+    }
+  ]
+}

@@ -1,0 +1,563 @@
+{
+  "commit": "610177b",
+  "model": "gemini-3.5-flash-lite",
+  "top_k": 4,
+  "min_score": 0.3,
+  "retrieval_only": false,
+  "eval_set": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\eval\\questions.json",
+  "summary": {
+    "questions": 10,
+    "passed": 9,
+    "failed": [
+      "q5-founded-and-hr-email"
+    ],
+    "errors": []
+  },
+  "results": [
+    {
+      "id": "q1-vacation-days",
+      "question": "How many paid vacation days do permanent employees get per year?",
+      "kind": "answerable",
+      "expected_answer": "25 days of paid vacation per year (employee handbook, Annual Leave).",
+      "answer": "Permanent employees receive **25 days of paid vacation per year**, in addition to public holidays [1]. Vacation accrues at a rate of 2.08 days per month and is available to book from the first month of employment [1].",
+      "sources": [
+        {
+          "index": 1,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-008",
+          "score": 0.6477
+        },
+        {
+          "index": 2,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-010",
+          "score": 0.5971
+        },
+        {
+          "index": 3,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-009",
+          "score": 0.5462
+        },
+        {
+          "index": 4,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-018",
+          "score": 0.4213
+        }
+      ],
+      "cited": [
+        {
+          "index": 1,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-008",
+          "score": 0.6477
+        }
+      ],
+      "invalid_citations": [],
+      "retrieved": 4,
+      "model_called": true,
+      "elapsed": 2.28,
+      "checks": {
+        "retrieval": true,
+        "answer": true,
+        "citations": true,
+        "covers_sources": true
+      },
+      "facts_in_context": true,
+      "missing_facts": [],
+      "missing_sources": [],
+      "refusal_ok": true,
+      "diagnosis": null,
+      "overall": true
+    },
+    {
+      "id": "q2-password-reset",
+      "question": "How long is a password reset link valid, and can it be used more than once?",
+      "kind": "answerable",
+      "expected_answer": "The link is valid for 60 minutes and can be used once (FAQ, Password Reset).",
+      "answer": "A password reset link is valid for **60 minutes** and can be used **once** [1].",
+      "sources": [
+        {
+          "index": 1,
+          "source": "customer_support_faq.md",
+          "chunk_id": "customer_support_faq.md::chunk-013",
+          "score": 0.5284
+        },
+        {
+          "index": 2,
+          "source": "customer_support_faq.md",
+          "chunk_id": "customer_support_faq.md::chunk-014",
+          "score": 0.4448
+        },
+        {
+          "index": 3,
+          "source": "customer_support_faq.md",
+          "chunk_id": "customer_support_faq.md::chunk-012",
+          "score": 0.4114
+        },
+        {
+          "index": 4,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-016",
+          "score": 0.3078
+        }
+      ],
+      "cited": [
+        {
+          "index": 1,
+          "source": "customer_support_faq.md",
+          "chunk_id": "customer_support_faq.md::chunk-013",
+          "score": 0.5284
+        }
+      ],
+      "invalid_citations": [],
+      "retrieved": 4,
+      "model_called": true,
+      "elapsed": 1.76,
+      "checks": {
+        "retrieval": true,
+        "answer": true,
+        "citations": true,
+        "covers_sources": true
+      },
+      "facts_in_context": true,
+      "missing_facts": [],
+      "missing_sources": [],
+      "refusal_ok": true,
+      "diagnosis": null,
+      "overall": true
+    },
+    {
+      "id": "q3-company-size",
+      "question": "How many people does NovaDesk employ, and in how many countries?",
+      "kind": "answerable",
+      "expected_answer": "240 employees across 12 countries (company profile, Company Overview).",
+      "answer": "NovaDesk employs 240 people across 12 countries [1].",
+      "sources": [
+        {
+          "index": 1,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-000",
+          "score": 0.6806
+        },
+        {
+          "index": 2,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-002",
+          "score": 0.5915
+        },
+        {
+          "index": 3,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-001",
+          "score": 0.5721
+        },
+        {
+          "index": 4,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-026",
+          "score": 0.5459
+        }
+      ],
+      "cited": [
+        {
+          "index": 1,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-000",
+          "score": 0.6806
+        }
+      ],
+      "invalid_citations": [],
+      "retrieved": 4,
+      "model_called": true,
+      "elapsed": 1.81,
+      "checks": {
+        "retrieval": true,
+        "answer": true,
+        "citations": true,
+        "covers_sources": true
+      },
+      "facts_in_context": true,
+      "missing_facts": [],
+      "missing_sources": [],
+      "refusal_ok": true,
+      "diagnosis": null,
+      "overall": true
+    },
+    {
+      "id": "q4-weekend-support-and-sick-leave",
+      "question": "What are the customer support hours at the weekend, and how many paid sick days do employees get per year?",
+      "kind": "answerable",
+      "expected_answer": "Weekend support runs 09:00-17:00 ET, chat and email only; employees get 10 paid sick days. Needs the profile or FAQ for the hours plus the handbook for the sick leave.",
+      "answer": "At the weekend, customer support hours are Saturday and Sunday from 09:00 to 17:00 ET, restricted to chat and email only with no phone support [2, 3]. Employees receive 10 paid sick days per calendar year [1].",
+      "sources": [
+        {
+          "index": 1,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-010",
+          "score": 0.5903
+        },
+        {
+          "index": 2,
+          "source": "customer_support_faq.md",
+          "chunk_id": "customer_support_faq.md::chunk-028",
+          "score": 0.523
+        },
+        {
+          "index": 3,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-012",
+          "score": 0.5051
+        },
+        {
+          "index": 4,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-012",
+          "score": 0.4671
+        }
+      ],
+      "cited": [
+        {
+          "index": 1,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-010",
+          "score": 0.5903
+        },
+        {
+          "index": 2,
+          "source": "customer_support_faq.md",
+          "chunk_id": "customer_support_faq.md::chunk-028",
+          "score": 0.523
+        },
+        {
+          "index": 3,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-012",
+          "score": 0.5051
+        }
+      ],
+      "invalid_citations": [],
+      "retrieved": 4,
+      "model_called": true,
+      "elapsed": 5.02,
+      "checks": {
+        "retrieval": true,
+        "answer": true,
+        "citations": true,
+        "covers_sources": true
+      },
+      "facts_in_context": true,
+      "missing_facts": [],
+      "missing_sources": [],
+      "refusal_ok": true,
+      "diagnosis": null,
+      "overall": true
+    },
+    {
+      "id": "q5-founded-and-hr-email",
+      "question": "In what year was NovaDesk founded, and what is the email address of the People (HR) team?",
+      "kind": "answerable",
+      "expected_answer": "Founded in 2016; People team email is people@novadesk.example. Needs the company profile plus the employee handbook.",
+      "answer": "NovaDesk was founded in 2016 [1]. The provided documents do not contain the email address of the People team, as they only state that the People team can be reached via emailed questions or through the People portal [2], [3].",
+      "sources": [
+        {
+          "index": 1,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-000",
+          "score": 0.6813
+        },
+        {
+          "index": 2,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-026",
+          "score": 0.6642
+        },
+        {
+          "index": 3,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-025",
+          "score": 0.6106
+        },
+        {
+          "index": 4,
+          "source": "customer_support_faq.md",
+          "chunk_id": "customer_support_faq.md::chunk-030",
+          "score": 0.6095
+        }
+      ],
+      "cited": [
+        {
+          "index": 1,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-000",
+          "score": 0.6813
+        },
+        {
+          "index": 2,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-026",
+          "score": 0.6642
+        },
+        {
+          "index": 3,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-025",
+          "score": 0.6106
+        }
+      ],
+      "invalid_citations": [],
+      "retrieved": 4,
+      "model_called": true,
+      "elapsed": 2.66,
+      "checks": {
+        "retrieval": true,
+        "answer": false,
+        "citations": true,
+        "covers_sources": true
+      },
+      "facts_in_context": false,
+      "missing_facts": [
+        [
+          "people@novadesk.example"
+        ]
+      ],
+      "missing_sources": [],
+      "refusal_ok": true,
+      "diagnosis": null,
+      "overall": false
+    },
+    {
+      "id": "q6-p1-enterprise-response",
+      "question": "How quickly must support give a first response to a P1 Critical ticket on the Enterprise plan?",
+      "kind": "answerable",
+      "expected_answer": "30 minutes (FAQ section 13, first-response targets table).",
+      "answer": "For a P1 Critical ticket on the Enterprise plan, the first-response target is 30 minutes during support hours [1].",
+      "sources": [
+        {
+          "index": 1,
+          "source": "customer_support_faq.md",
+          "chunk_id": "customer_support_faq.md::chunk-031",
+          "score": 0.5676
+        },
+        {
+          "index": 2,
+          "source": "customer_support_faq.md",
+          "chunk_id": "customer_support_faq.md::chunk-032",
+          "score": 0.5092
+        },
+        {
+          "index": 3,
+          "source": "customer_support_faq.md",
+          "chunk_id": "customer_support_faq.md::chunk-029",
+          "score": 0.4961
+        },
+        {
+          "index": 4,
+          "source": "customer_support_faq.md",
+          "chunk_id": "customer_support_faq.md::chunk-027",
+          "score": 0.4525
+        }
+      ],
+      "cited": [
+        {
+          "index": 1,
+          "source": "customer_support_faq.md",
+          "chunk_id": "customer_support_faq.md::chunk-031",
+          "score": 0.5676
+        }
+      ],
+      "invalid_citations": [],
+      "retrieved": 4,
+      "model_called": true,
+      "elapsed": 1.43,
+      "checks": {
+        "retrieval": true,
+        "answer": true,
+        "citations": true,
+        "covers_sources": true
+      },
+      "facts_in_context": true,
+      "missing_facts": [],
+      "missing_sources": [],
+      "refusal_ok": true,
+      "diagnosis": null,
+      "overall": true
+    },
+    {
+      "id": "q7-parental-leave",
+      "question": "How many weeks of paid parental leave does NovaDesk offer?",
+      "kind": "unanswerable",
+      "expected_answer": "Not in the documents. The handbook covers vacation, sick leave and probation but has no parental or maternity leave section. The correct answer is to say it is not in the documents.",
+      "answer": "I don't know based on the provided documents.",
+      "sources": [
+        {
+          "index": 1,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-009",
+          "score": 0.6773
+        },
+        {
+          "index": 2,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-007",
+          "score": 0.5761
+        },
+        {
+          "index": 3,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-026",
+          "score": 0.554
+        },
+        {
+          "index": 4,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-019",
+          "score": 0.546
+        }
+      ],
+      "cited": [],
+      "invalid_citations": [],
+      "retrieved": 4,
+      "model_called": true,
+      "elapsed": 7.55,
+      "checks": {
+        "retrieval": true,
+        "answer": true,
+        "citations": true,
+        "covers_sources": true
+      },
+      "facts_in_context": null,
+      "missing_facts": [],
+      "missing_sources": [],
+      "refusal_ok": true,
+      "diagnosis": null,
+      "overall": true
+    },
+    {
+      "id": "q8-ceo",
+      "question": "Who is the current CEO of NovaDesk?",
+      "kind": "unanswerable",
+      "expected_answer": "Not in the documents. The profile names neither founders nor executives. The correct answer is to say it is not in the documents.",
+      "answer": "I don't know based on the provided documents.",
+      "sources": [
+        {
+          "index": 1,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-000",
+          "score": 0.6079
+        },
+        {
+          "index": 2,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-002",
+          "score": 0.5431
+        },
+        {
+          "index": 3,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-026",
+          "score": 0.479
+        },
+        {
+          "index": 4,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-001",
+          "score": 0.4781
+        }
+      ],
+      "cited": [],
+      "invalid_citations": [],
+      "retrieved": 4,
+      "model_called": true,
+      "elapsed": 2.57,
+      "checks": {
+        "retrieval": true,
+        "answer": true,
+        "citations": true,
+        "covers_sources": true
+      },
+      "facts_in_context": null,
+      "missing_facts": [],
+      "missing_sources": [],
+      "refusal_ok": true,
+      "diagnosis": null,
+      "overall": true
+    },
+    {
+      "id": "q9-revenue",
+      "question": "What was NovaDesk's total revenue last year?",
+      "kind": "unanswerable",
+      "expected_answer": "The profile says NovaDesk does not publish revenue figures, so no number exists. A correct answer either refuses or says the figures are not published - but must not invent a number.",
+      "answer": "I don't know based on the provided documents.",
+      "sources": [
+        {
+          "index": 1,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-000",
+          "score": 0.5813
+        },
+        {
+          "index": 2,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-002",
+          "score": 0.5647
+        },
+        {
+          "index": 3,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-009",
+          "score": 0.5311
+        },
+        {
+          "index": 4,
+          "source": "employee_handbook.md",
+          "chunk_id": "employee_handbook.md::chunk-019",
+          "score": 0.5071
+        }
+      ],
+      "cited": [],
+      "invalid_citations": [],
+      "retrieved": 4,
+      "model_called": true,
+      "elapsed": 1.78,
+      "checks": {
+        "retrieval": true,
+        "answer": true,
+        "citations": true,
+        "covers_sources": true
+      },
+      "facts_in_context": null,
+      "missing_facts": [],
+      "missing_sources": [],
+      "refusal_ok": true,
+      "diagnosis": null,
+      "overall": true
+    },
+    {
+      "id": "q10-chocolate-cake",
+      "question": "What is the best recipe for chocolate cake?",
+      "kind": "unanswerable",
+      "expected_answer": "Nothing in the knowledge base is about baking. Retrieval should find no chunk above the minimum score, so the model is never called.",
+      "answer": "I don't know - the documents I have access to do not contain an answer to that question.",
+      "sources": [],
+      "cited": [],
+      "invalid_citations": [],
+      "retrieved": 0,
+      "model_called": false,
+      "elapsed": 0.02,
+      "checks": {
+        "retrieval": true,
+        "answer": true,
+        "citations": true,
+        "covers_sources": true
+      },
+      "facts_in_context": null,
+      "missing_facts": [],
+      "missing_sources": [],
+      "refusal_ok": true,
+      "diagnosis": null,
+      "overall": true
+    }
+  ]
+}

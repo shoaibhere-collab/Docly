@@ -9,7 +9,7 @@ came from.
 What "retrieval" means here
 ---------------------------
 The knowledge base is 85 chunks of text. A user types one sentence. Retrieval is
-the step that decides which 3-5 chunks deserve to be shown to the language model
+the step that decides which 3-6 chunks deserve to be shown to the language model
 later. Everything after this point is writing an answer from what retrieval
 found, so if retrieval is bad, the answer is bad - this is the step that decides
 whether the chatbot is useful.
@@ -63,14 +63,35 @@ from src.vector_store import STORE_DIR, VectorStore, load_vector_store
 # ---------------------------------------------------------------------------
 # Settings
 # ---------------------------------------------------------------------------
-# How many chunks to hand to the next step. 3-5 is the sweet spot: enough context
-# to answer properly, small enough that the LLM is not distracted by near-misses
-# (and cheap enough to be quick).
-TOP_K = 4
+# How many chunks to hand to the next step.
+#
+# 3-5 is the usual advice: enough context to answer properly, small enough that
+# the LLM is not distracted by near-misses (and cheap enough to be quick).
+#
+# Step 9's evaluation measured this knowledge base instead of trusting the rule of
+# thumb, and found the window too narrow for two real questions: the People
+# team's email address (employee/profile chunk at rank 6, score 0.528) and the
+# P1 response-time table in the FAQ (rank 6, score 0.481). Both chunks are
+# genuinely relevant - they were simply the fifth and sixth best, so a top-4
+# window cut them and the model was handed near-misses, then correctly said it
+# did not know. At top 6 both facts reach the model; top 8 changed nothing.
+# Six is the smallest window that keeps every measured answer reachable.
+#
+# Window size is not the only limit. One phrasing of the People-team email
+# question ("Who do I email about a payslip mistake?") produces a weaker query
+# embedding: its best chunk scores 0.297 and is therefore removed by the
+# MIN_SCORE filter, so no TOP_K fixes that one. The real fix there is chunking
+# and keyword search, not a wider window - recorded in the Step 9 notes.
+TOP_K = 6
 
 # Below this cosine similarity a hit is treated as "not relevant". Chunks that
 # genuinely answer a question score roughly 0.5-0.8 with this model; unrelated
 # text lands around 0.1-0.3. 0.30 sits in that gap.
+#
+# Step 9 measured one genuine answer just below it: the People-team email chunk
+# scored 0.297 for one short phrasing and was filtered out. Lowering the line to
+# 0.25 would rescue that question, but nothing yet proves 0.25 still rejects
+# off-topic questions reliably, so the threshold stays where the evidence is.
 MIN_SCORE = 0.30
 
 # Questions used when the script is run with no argument. They are chosen to hit

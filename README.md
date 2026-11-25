@@ -2,9 +2,12 @@
 
 A chatbot that answers questions about uploaded documents, with source references.
 
-**Current status:** Steps 1–8 complete — the pipeline runs end to end. A question is embedded,
-matched against the vector store, the best chunks are sent to Gemini as numbered context, and the
-answer comes back with citations to the passages it used. Only the chat UI is left.
+**Current status:** Steps 1–9 complete — the pipeline runs end to end and is now measured. A question
+is embedded, matched against the vector store, the best chunks are sent to Gemini as numbered
+context, and the answer comes back with citations. Step 9 grades the whole pipeline on a fixed
+11-question set and scores it **10/11**: every question found the right document, every answerable
+question was answered correctly except one phrasing of the People-team email question, and all four
+unanswerable questions were refused. Only the chat UI is left.
 
 | Step | What it does | File | Run it with |
 |---|---|---|---|
@@ -16,6 +19,7 @@ answer comes back with citations to the passages it used. Only the chat UI is le
 | 6 | Find the chunks that answer a question | `src/retrieval.py` | `python -m src.retrieval "your question"` |
 | 7 | Generate an answer with Google Gemini | `src/llm.py` | `python -m src.llm` |
 | 8 | Ground the answer in retrieved chunks, with citations | `src/rag.py` | `python -m src.rag "your question"` |
+| 9 | Measure retrieval, answers, citations and refusals on a fixed question set | `src/evaluate.py` + `eval/` | `python -m src.evaluate` |
 
 Every module can be run on its own, and each one prints a short verification report so you can see
 that it worked before moving on.
@@ -116,7 +120,11 @@ document-ai-rag/
 │   ├── vector_store.py         # Step 5: vectors -> saved, searchable index
 │   ├── retrieval.py            # Step 6: question -> matching chunks + sources
 │   ├── llm.py                  # Step 7: prompt + context -> Gemini answer
-│   └── rag.py                  # Step 8: question -> grounded answer + citations
+│   ├── rag.py                  # Step 8: question -> grounded answer + citations
+│   └── evaluate.py             # Step 9: run a fixed question set and grade the results
+├── eval/
+│   ├── questions.json          # the graded questions, facts and acceptable sources
+│   └── results/                # saved runs (JSON), so scores can be compared over time
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -144,9 +152,14 @@ python -m src.retrieval "How much is the Growth plan?"   # your own question
 
 Two settings control it, both at the top of `src/retrieval.py`:
 
-- `TOP_K = 4` — how many chunks to hand to the answer step.
+- `TOP_K = 6` — how many chunks to hand to the answer step. Step 9 measured that the usual 4 was
+  too narrow for this knowledge base: two real answers sat at rank 5 and 6 and were cut, so the
+  model was handed near-misses. Six is the smallest window that keeps every measured answer, and
+  raising it to 8 changed nothing.
 - `MIN_SCORE = 0.30` — below this similarity a hit is discarded, so a question the documents
-  cannot answer returns nothing instead of a confident guess.
+  cannot answer returns nothing instead of a confident guess. Step 9 found one genuine answer
+  scoring 0.297 (see the Step 9 notes), but no measurement yet shows that 0.25 would still reject
+  off-topic questions, so the line stays where the evidence is.
 
 Every result carries its `chunk_id` and `source` file, so any answer built from it can be cited.
 
@@ -160,14 +173,14 @@ python -m src.rag "How much is the Growth plan?"   # your own question
 This is the whole pipeline in one command:
 
 ```
-question -> embed -> retrieve top 4 chunks -> numbered context -> Gemini -> answer with [n] citations
+question -> embed -> retrieve top 6 chunks -> numbered context -> Gemini -> answer with [n] citations
 ```
 
 Three rules make the answer trustworthy:
 
 - The prompt lets the model use **only** the numbered context, and tells it to say it does not know
   when the answer is not there.
-- Every chunk is labelled `[1]`...`[4]`, and the model must cite the number it used. The report
+- Every chunk is labelled `[1]`...`[6]`, and the model must cite the number it used. The report
   prints which passages were sent and which ones were cited.
 - If no chunk reaches `MIN_SCORE`, the model is **not called at all**: you get an honest "I don't
   know" and no API request is spent.
@@ -176,12 +189,100 @@ A citation number that was never in the sent context is reported as a warning - 
 of hallucination this script can catch by itself. Whether a sentence is genuinely supported by the
 passage it cites still needs human eyes.
 
-Some questions are only **partly** answerable, and the bot says so instead of guessing. The demo
-question "How quickly does support reply to an urgent ticket?" is the honest example: the FAQ names
-P1-P4 priorities but never states their minute targets, so the answer reports what the documents do
-say (24/7 engineering on-call for P1) and states that the exact timeframe is not in the documents.
-If you need those numbers to be answerable, add them to `documents/customer_support_faq.md` and
-rebuild the store.
+When the answer is genuinely not in the documents, the bot says so instead of guessing. The demo
+question "How quickly does support reply to an urgent ticket?" once looked like a "the documents
+don't say" case - that was wrong. The FAQ's response-time table (section 13) does state the minute
+targets; the real problem was that the table's chunk was ranked sixth and a top-4 window cut it.
+Step 9 caught this: with `TOP_K = 6` the table's chunk reaches the model, and the precisely worded
+evaluation question ("How quickly must support give a first response to a P1 Critical ticket on the
+Enterprise plan?") is answered with **30 minutes**, citing that table. An earlier version of this
+README claimed the FAQ never gave those numbers; it does, and that claim has been removed.
+
+## Evaluating the pipeline (Step 9)
+
+Steps 1-8 prove that each part *works*. Step 9 asks a different question: **is it right?** A separate
+script sends a fixed set of questions through the same pipeline and grades every result against
+facts read by hand from the three documents.
+
+```bash
+python -m src.evaluate --retrieval-only        # retrieval only: no API key, no quota, repeatable
+python -m src.evaluate                         # full run: retrieval + real Gemini answers
+python -m src.evaluate --save eval/results/run.json
+```
+
+Every run prints one block per question and a summary at the end. The exit code is `0` only when
+nothing failed, so it can be used as a pass/fail check.
+
+### How grading works
+
+`eval/questions.json` holds 11 questions in three groups: single-document facts, **cross-document**
+questions that need two different files, and **unanswerable** questions whose answer is deliberately
+not in the knowledge base. Each answerable question lists:
+
+- `must_contain` — one inner list per required fact, each written as alternatives (`"25"`). Every
+  inner list must match, so a two-part question cannot pass on half an answer.
+- `sources_required` — one inner list per fact, each listing the files allowed to supply it. Two
+  inner lists means two documents, which is how cross-document questions are expressed.
+
+Grading is plain word and number matching, not a second AI. That is a deliberate trade: an LLM judge
+would cost money and give a different verdict on the same answer twice, and the scores have to be
+comparable between runs. The cost is that phrasing has to be anticipated - which is why each
+alternative is written by hand. An answer that says the right thing in an unexpected way can be
+marked wrong; every miss therefore prints the expected fact next to the actual answer so a human can
+check whether the grader or the model was at fault.
+
+An unanswerable question passes when the answer contains a refusal ("I don't know", "not in the
+documents"), or when the model was never called because nothing passed `MIN_SCORE`. It fails when
+the model invents an answer. Each answerable question gets four checks: the right document was
+retrieved, the answer contains every required fact, every `[n]` citation points at a real chunk,
+and the cited chunk's file is one of the files that actually holds the fact. A separate diagnostic
+reports whether the fact was even present in the sent context - that is what separates "the model
+was handed the answer and still got it wrong" from "retrieval never supplied it".
+
+### Results (11 questions, `gemini-3.5-flash-lite`, `TOP_K = 6`)
+
+| # | Question | Type | Document found | Answer correct | Result |
+|---|---|---|---|---|---|
+| q1 | 25 vacation days | handbook | yes | yes | pass |
+| q2 | Reset link: 60 minutes, single use | FAQ | yes | yes | pass |
+| q3 | 240 employees, 12 countries | profile | yes | yes | pass |
+| q4 | Weekend hours + 10 sick days | profile/FAQ + handbook | yes | yes | pass |
+| q5 | Founded 2016 + 30 days' notice | profile + handbook | yes | yes | pass |
+| q6 | P1 Enterprise first response: 30 min | FAQ table | yes | yes | pass |
+| q7 | Parental leave | not in documents | yes | refused | pass |
+| q8 | CEO name | not in documents | yes | refused | pass |
+| q9 | Revenue | not in documents | yes | refused | pass |
+| q10 | Chocolate cake recipe | not in documents | nothing retrieved | refused, no API call | pass |
+| q11 | People-team email address | profile | yes | **no** | **fail** |
+
+Score: **10/11**, documents retrieved 11/11, answers correct 10/11, citations valid 10/11,
+unanswerable questions refused 4/4. The earlier 10-question version of this set scored 9/10 at the
+old `TOP_K = 4`, the People-team email question being the only failure.
+
+### What the evaluation changed
+
+`TOP_K` went from 4 to 6, and only because the harness measured it: at four chunks the model was
+handed near-misses for the P1 response-time table (rank 6, score 0.481) and the People-team email
+(rank 6, score 0.528) and honestly answered "I don't know". At six both arrive; at eight nothing
+further changed, so six is the smallest fix.
+
+### Known weaknesses
+
+- **q11 still fails, and `TOP_K` cannot fix it.** For the question "Who do I email about a payslip
+  mistake?" the best email chunk scores **0.297**, just under `MIN_SCORE = 0.30`, so it is dropped
+  before ranking. Lowering the threshold to 0.25 would rescue it, but no measurement yet proves 0.25
+  still rejects off-topic questions, so it was left alone rather than guessed at. The proper fix is
+  keyword search alongside the embeddings, or chunking that keeps contact details with their
+  section heading - a later step, not a tweak.
+- **Retrieval is sensitive to wording.** A long, natural question scores 0.53 for the same chunk
+  that a short one scores 0.297 for, because embedding similarity compares whole sentences, not
+  key facts. Any question phrased very differently from the source text may miss.
+- **Answers are not bit-for-bit reproducible.** `temperature = 0.2` means two runs can word the same
+  answer differently, so the pass/fail verdict can move even though retrieval is deterministic.
+  The retrieval half (`--retrieval-only`) is fully repeatable and needs no API key.
+- **The free API tier allows 15 requests per minute.** The harness therefore waits 4-6 seconds
+  between questions (`--delay`); a run stopped by a quota error reports the failure honestly rather
+  than marking the question as a pass.
 
 ## Documents
 
