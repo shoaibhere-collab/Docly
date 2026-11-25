@@ -57,7 +57,7 @@ import sys
 
 import numpy as np
 
-from src.embeddings import load_embedding_model
+from src.embeddings import embed_texts, load_embedding_model
 from src.vector_store import STORE_DIR, VectorStore, load_vector_store
 
 # ---------------------------------------------------------------------------
@@ -114,13 +114,12 @@ def retrieve(
     if not len(store):
         return []
 
-    # 1. Embed the question with the SAME model used for the chunks.
-    question_vector = model.encode(
-        [question],
-        normalize_embeddings=True,
-        convert_to_numpy=True,
-        show_progress_bar=False,
-    )[0]
+    # 1. Embed the question with the SAME model AND the same settings used for
+    #    the chunks. Going through `embed_texts()` (Step 4) instead of calling
+    #    `model.encode()` here means normalisation, array type and batching can
+    #    never quietly differ between the two sides - there is one place that
+    #    decides how text becomes a vector.
+    question_vector = embed_texts(model, [question])[0]
 
     # 2. Nearest neighbours: scoring all 85 chunks is a single matrix multiply.
     results = store.search(question_vector, k=top_k)
