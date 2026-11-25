@@ -2,9 +2,9 @@
 
 A chatbot that answers questions about uploaded documents, with source references.
 
-**Current status:** Steps 1–5 complete — documents are loaded, cut into chunks, turned into
-embeddings, and saved to a reusable vector store. Retrieval plumbing, the LLM answer step, and the
-chat UI are still to come.
+**Current status:** Steps 1–6 complete — documents are loaded, cut into chunks, turned into
+embeddings, saved to a reusable vector store, and a question can now be answered with the most
+relevant chunks plus the files they came from. The LLM answer step and the chat UI are still to come.
 
 | Step | What it does | File | Run it with |
 |---|---|---|---|
@@ -13,6 +13,7 @@ chat UI are still to come.
 | 3 | Cut each document into overlapping chunks | `src/chunking.py` | `python -m src.chunking` |
 | 4 | Turn every chunk into a 384-number embedding | `src/embeddings.py` | `python -m src.embeddings` |
 | 5 | Store embeddings in a reusable on-disk index | `src/vector_store.py` | `python -m src.vector_store` |
+| 6 | Find the chunks that answer a question | `src/retrieval.py` | `python -m src.retrieval "your question"` |
 
 Every module can be run on its own, and each one prints a short verification report so you can see
 that it worked before moving on.
@@ -89,7 +90,8 @@ document-ai-rag/
 │   ├── document_loader.py      # Step 2: files -> Documents
 │   ├── chunking.py             # Step 3: Documents -> chunks
 │   ├── embeddings.py           # Step 4: chunks -> vectors
-│   └── vector_store.py         # Step 5: vectors -> saved, searchable index
+│   ├── vector_store.py         # Step 5: vectors -> saved, searchable index
+│   └── retrieval.py            # Step 6: question -> matching chunks + sources
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -104,8 +106,24 @@ Each step hands the next a slightly different shape of the same data:
             loader         chunking       embeddings                              Step 5
 ```
 
-The saved store answers nearest-neighbour lookups today (`VectorStore.search`). Turning those hits
-into a cited answer is the next step.
+The saved store answers nearest-neighbour lookups today (`VectorStore.search`), and Step 6 wraps
+that into a usable question -> cited chunks function. Writing an answer from those chunks is the
+next step.
+
+## Using retrieval
+
+```bash
+python -m src.retrieval                              # five built-in demo questions
+python -m src.retrieval "How much is the Growth plan?"   # your own question
+```
+
+Two settings control it, both at the top of `src/retrieval.py`:
+
+- `TOP_K = 4` — how many chunks to hand to the answer step.
+- `MIN_SCORE = 0.30` — below this similarity a hit is discarded, so a question the documents
+  cannot answer returns nothing instead of a confident guess.
+
+Every result carries its `chunk_id` and `source` file, so any answer built from it can be cited.
 
 ## Documents
 
