@@ -2,8 +2,9 @@
 
 A chatbot that answers questions about uploaded documents, with source references.
 
-**Current status:** Steps 1–4 complete — documents are loaded, cut into chunks, and turned into
-embeddings (vectors). Retrieval, the LLM answer step, and the chat UI are still to come.
+**Current status:** Steps 1–5 complete — documents are loaded, cut into chunks, turned into
+embeddings, and saved to a reusable vector store. Retrieval plumbing, the LLM answer step, and the
+chat UI are still to come.
 
 | Step | What it does | File | Run it with |
 |---|---|---|---|
@@ -11,7 +12,7 @@ embeddings (vectors). Retrieval, the LLM answer step, and the chat UI are still 
 | 2 | Load the documents and keep their metadata | `src/document_loader.py` | `python -m src.document_loader` |
 | 3 | Cut each document into overlapping chunks | `src/chunking.py` | `python -m src.chunking` |
 | 4 | Turn every chunk into a 384-number embedding | `src/embeddings.py` | `python -m src.embeddings` |
-| 5 | *(in progress)* Store embeddings persistently | `src/vector_store.py` | `python -m src.vector_store` |
+| 5 | Store embeddings in a reusable on-disk index | `src/vector_store.py` | `python -m src.vector_store` |
 
 Every module can be run on its own, and each one prints a short verification report so you can see
 that it worked before moving on.
@@ -58,6 +59,20 @@ Two install notes are worth knowing, and both are explained in the comments insi
 caches it in `%USERPROFILE%\.cache\huggingface` (Windows) or `~/.cache/huggingface` (macOS/Linux).
 Later runs start instantly and work offline.
 
+## The vector store
+
+Step 5 writes three files into `data/vectorstore/` (ignored by git, because they are generated):
+
+| File | Contents |
+|---|---|
+| `vectors.npy` | 85 × 384 numpy array — the embeddings |
+| `records.json` | one record per row: chunk id, source, text, metadata |
+| `manifest.json` | format version, model name, dimension, chunk count, creation time |
+
+Row `i` of the array belongs to record `i` of the JSON. That is the whole store: no server, no
+extra dependency, about 220 KB. Rebuild it any time with `python -m src.vector_store`; it overwrites
+rather than appending, so chunks can never be duplicated.
+
 ## Folder structure
 
 ```
@@ -88,6 +103,9 @@ Each step hands the next a slightly different shape of the same data:
 .md files  ->  Documents  ->  85 chunks  ->  85 embeddings (384 numbers each)  ->  vector store
             loader         chunking       embeddings                              Step 5
 ```
+
+The saved store answers nearest-neighbour lookups today (`VectorStore.search`). Turning those hits
+into a cited answer is the next step.
 
 ## Documents
 
