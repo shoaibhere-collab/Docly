@@ -14,6 +14,7 @@ relevant chunks plus the files they came from. The LLM answer step and the chat 
 | 4 | Turn every chunk into a 384-number embedding | `src/embeddings.py` | `python -m src.embeddings` |
 | 5 | Store embeddings in a reusable on-disk index | `src/vector_store.py` | `python -m src.vector_store` |
 | 6 | Find the chunks that answer a question | `src/retrieval.py` | `python -m src.retrieval "your question"` |
+| 7 | Generate an answer with Google Gemini | `src/llm.py` | `python -m src.llm` |
 
 Every module can be run on its own, and each one prints a short verification report so you can see
 that it worked before moving on.
@@ -60,6 +61,27 @@ Two install notes are worth knowing, and both are explained in the comments insi
 caches it in `%USERPROFILE%\.cache\huggingface` (Windows) or `~/.cache/huggingface` (macOS/Linux).
 Later runs start instantly and work offline.
 
+## API key for Gemini (Step 7)
+
+`src/llm.py` needs a Google Gemini API key. Get a free one at
+<https://aistudio.google.com/apikey>, then create a file named `.env` in the project folder
+(`document-ai-rag/.env`) containing exactly one line:
+
+```
+GEMINI_API_KEY=your-key-here
+```
+
+That file is already listed in `.gitignore`, so it is never committed. The key is read from the
+environment and is never printed - the report shows only its length.
+
+The default model is `gemini-3.5-flash`. It was chosen by measurement, not by version number:
+`gemini-3.8-flash` timed out (504) on this account while `3.5-flash` answered in about 1.4 seconds.
+To point at a different model without editing code, add a second line:
+
+```
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
 ## The vector store
 
 Step 5 writes three files into `data/vectorstore/` (ignored by git, because they are generated):
@@ -91,7 +113,8 @@ document-ai-rag/
 │   ├── chunking.py             # Step 3: Documents -> chunks
 │   ├── embeddings.py           # Step 4: chunks -> vectors
 │   ├── vector_store.py         # Step 5: vectors -> saved, searchable index
-│   └── retrieval.py            # Step 6: question -> matching chunks + sources
+│   ├── retrieval.py            # Step 6: question -> matching chunks + sources
+│   └── llm.py                  # Step 7: prompt + context -> Gemini answer
 ├── requirements.txt
 ├── .gitignore
 └── README.md
