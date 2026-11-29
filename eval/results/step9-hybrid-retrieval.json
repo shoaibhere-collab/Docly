@@ -1,8 +1,9 @@
 {
-  "commit": "d20156e",
+  "commit": "9fd043c",
   "model": "not used (retrieval only)",
   "top_k": 6,
   "min_score": 0.3,
+  "keyword_bonus": 0.2,
   "retrieval_only": true,
   "eval_set": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\eval\\questions.json",
   "summary": {
@@ -507,37 +508,37 @@
           "index": 1,
           "source": "company_profile.md",
           "chunk_id": "company_profile.md::chunk-002",
-          "score": 0.6308
+          "score": 0.6111
         },
         {
           "index": 2,
           "source": "company_profile.md",
-          "chunk_id": "company_profile.md::chunk-001",
-          "score": 0.6076
+          "chunk_id": "company_profile.md::chunk-000",
+          "score": 0.5972
         },
         {
           "index": 3,
           "source": "company_profile.md",
-          "chunk_id": "company_profile.md::chunk-000",
-          "score": 0.5951
+          "chunk_id": "company_profile.md::chunk-001",
+          "score": 0.5954
         },
         {
           "index": 4,
           "source": "employee_handbook.md",
           "chunk_id": "employee_handbook.md::chunk-019",
-          "score": 0.5475
+          "score": 0.5534
         },
         {
           "index": 5,
           "source": "company_profile.md",
           "chunk_id": "company_profile.md::chunk-009",
-          "score": 0.545
+          "score": 0.547
         },
         {
           "index": 6,
           "source": "company_profile.md",
           "chunk_id": "company_profile.md::chunk-007",
-          "score": 0.5162
+          "score": 0.5182
         }
       ],
       "cited": [],

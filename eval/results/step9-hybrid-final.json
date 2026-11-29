@@ -1,8 +1,9 @@
 {
-  "commit": "d20156e",
+  "commit": "9fd043c",
   "model": "gemini-3.5-flash-lite",
   "top_k": 6,
   "min_score": 0.3,
+  "keyword_bonus": 0.2,
   "retrieval_only": false,
   "eval_set": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\eval\\questions.json",
   "summary": {
@@ -67,7 +68,7 @@
       "invalid_citations": [],
       "retrieved": 6,
       "model_called": true,
-      "elapsed": 2.05,
+      "elapsed": 1.7,
       "checks": {
         "retrieval": true,
         "answer": true,
@@ -124,7 +125,7 @@
       "invalid_citations": [],
       "retrieved": 4,
       "model_called": true,
-      "elapsed": 1.93,
+      "elapsed": 3.67,
       "checks": {
         "retrieval": true,
         "answer": true,
@@ -193,7 +194,7 @@
       "invalid_citations": [],
       "retrieved": 6,
       "model_called": true,
-      "elapsed": 2.81,
+      "elapsed": 5.73,
       "checks": {
         "retrieval": true,
         "answer": true,
@@ -212,7 +213,7 @@
       "question": "What are the customer support hours at the weekend, and how many paid sick days do employees get per year?",
       "kind": "answerable",
       "expected_answer": "Weekend support runs 09:00-17:00 ET, chat and email only; employees get 10 paid sick days. Needs the profile or FAQ for the hours plus the handbook for the sick leave.",
-      "answer": "At the weekend, customer support hours are Saturday and Sunday from 09:00 to 17:00 Eastern Time, and are available via chat and email only with no phone support [2, 3]. Employees receive 10 paid sick days per calendar year [1].",
+      "answer": "At the weekend, customer support hours are from 09:00 to 17:00 Eastern Time (ET), available via chat and email only, with no phone support [2, 3]. Employees receive 10 paid sick days per calendar year [1].",
       "sources": [
         {
           "index": 1,
@@ -274,7 +275,7 @@
       "invalid_citations": [],
       "retrieved": 6,
       "model_called": true,
-      "elapsed": 2.02,
+      "elapsed": 1.74,
       "checks": {
         "retrieval": true,
         "answer": true,
@@ -293,7 +294,7 @@
       "question": "In what year was NovaDesk founded, and how many days of written notice must an employee give when they resign?",
       "kind": "answerable",
       "expected_answer": "Founded in 2016 (company profile); resigning employees give 30 days' written notice (employee handbook, Resignation and Notice Period). The two facts are in different documents.",
-      "answer": "NovaDesk was founded in 2016 [6]. Employees who resign must give 30 days of written notice to their manager and the People team, or 2 weeks if they are during their probation period [1].",
+      "answer": "NovaDesk was founded in 2016 [6]. Employees who resign must provide **30 days' written notice** to their manager and the People team, whereas the notice period during probation is **2 weeks** [1].",
       "sources": [
         {
           "index": 1,
@@ -349,7 +350,7 @@
       "invalid_citations": [],
       "retrieved": 6,
       "model_called": true,
-      "elapsed": 3.28,
+      "elapsed": 6.63,
       "checks": {
         "retrieval": true,
         "answer": true,
@@ -418,7 +419,7 @@
       "invalid_citations": [],
       "retrieved": 6,
       "model_called": true,
-      "elapsed": 1.51,
+      "elapsed": 3.35,
       "checks": {
         "retrieval": true,
         "answer": true,
@@ -480,7 +481,7 @@
       "invalid_citations": [],
       "retrieved": 6,
       "model_called": true,
-      "elapsed": 1.45,
+      "elapsed": 3.56,
       "checks": {
         "retrieval": true,
         "answer": true,
@@ -499,7 +500,7 @@
       "question": "Who is the current CEO of NovaDesk?",
       "kind": "unanswerable",
       "expected_answer": "Not in the documents. The profile names neither founders nor executives. The correct answer is to say it is not in the documents.",
-      "answer": "I don't know who the current CEO of NovaDesk is based on the provided documents.",
+      "answer": "I don't know based on the provided documents.",
       "sources": [
         {
           "index": 1,
@@ -542,7 +543,7 @@
       "invalid_citations": [],
       "retrieved": 6,
       "model_called": true,
-      "elapsed": 2.81,
+      "elapsed": 7.54,
       "checks": {
         "retrieval": true,
         "answer": true,
@@ -561,57 +562,63 @@
       "question": "What was NovaDesk's total revenue last year?",
       "kind": "unanswerable",
       "expected_answer": "The profile says NovaDesk does not publish revenue figures, so no number exists. A correct answer either refuses or says the figures are not published - but must not invent a number.",
-      "answer": "I don't know based on the provided documents, as the company does not publish its revenue figures publicly [2].",
+      "answer": "I don't know based on the provided documents, as the company does not publish its revenue figures publicly [1, 3].",
       "sources": [
         {
           "index": 1,
           "source": "company_profile.md",
           "chunk_id": "company_profile.md::chunk-002",
-          "score": 0.6308
+          "score": 0.6111
         },
         {
           "index": 2,
           "source": "company_profile.md",
-          "chunk_id": "company_profile.md::chunk-001",
-          "score": 0.6076
+          "chunk_id": "company_profile.md::chunk-000",
+          "score": 0.5972
         },
         {
           "index": 3,
           "source": "company_profile.md",
-          "chunk_id": "company_profile.md::chunk-000",
-          "score": 0.5951
+          "chunk_id": "company_profile.md::chunk-001",
+          "score": 0.5954
         },
         {
           "index": 4,
           "source": "employee_handbook.md",
           "chunk_id": "employee_handbook.md::chunk-019",
-          "score": 0.5475
+          "score": 0.5534
         },
         {
           "index": 5,
           "source": "company_profile.md",
           "chunk_id": "company_profile.md::chunk-009",
-          "score": 0.545
+          "score": 0.547
         },
         {
           "index": 6,
           "source": "company_profile.md",
           "chunk_id": "company_profile.md::chunk-007",
-          "score": 0.5162
+          "score": 0.5182
         }
       ],
       "cited": [
         {
-          "index": 2,
+          "index": 1,
+          "source": "company_profile.md",
+          "chunk_id": "company_profile.md::chunk-002",
+          "score": 0.6111
+        },
+        {
+          "index": 3,
           "source": "company_profile.md",
           "chunk_id": "company_profile.md::chunk-001",
-          "score": 0.6076
+          "score": 0.5954
         }
       ],
       "invalid_citations": [],
       "retrieved": 6,
       "model_called": true,
-      "elapsed": 1.75,
+      "elapsed": 4.13,
       "checks": {
         "retrieval": true,
         "answer": true,
@@ -711,7 +718,7 @@
       "invalid_citations": [],
       "retrieved": 6,
       "model_called": true,
-      "elapsed": 1.29,
+      "elapsed": 3.75,
       "checks": {
         "retrieval": true,
         "answer": true,

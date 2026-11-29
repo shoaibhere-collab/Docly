@@ -123,7 +123,7 @@ KEYWORD_BONUS = 0.20
 # not on "what" and "the".
 STOPWORDS = frozenset(
     "a an and are as at be by can do does for from get has have how i if in is it "
-    "many much my of on or our per that the their they this to was we what when "
+    "many much my of on or our per s that the their they this to was we what when "
     "where which who why will with you your".split()
 )
 
@@ -146,20 +146,6 @@ DEMO_QUESTIONS = [
 PREVIEW_LENGTH = 150
 
 
-def question_terms(question: str) -> list[str]:
-    """The meaningful words of a question, in order, without repeats.
-
-    Used only for the keyword score. "How much paid vacation do I get?" becomes
-    ["paid", "vacation"] - the stopwords carry no topic, so matching them would
-    reward every chunk equally.
-    """
-    terms: list[str] = []
-    for word in WORD_PATTERN.findall(question.lower()):
-        if word not in STOPWORDS and word not in terms:
-            terms.append(word)
-    return terms
-
-
 def keyword_scores(store: VectorStore, question: str) -> dict[str, float]:
     """Score every chunk by how many of the question's *rare* words it contains.
 
@@ -178,7 +164,14 @@ def keyword_scores(store: VectorStore, question: str) -> dict[str, float]:
     Cost: 85 short chunks are re-tokenised on every call, about a millisecond.
     That is far cheaper than caching a second index and having it go stale.
     """
-    terms = question_terms(question)
+    # The question's meaningful words, in order, without repeats. "How much paid
+    # vacation do I get?" becomes ["paid", "vacation"]: the stopwords carry no
+    # topic, so matching them would reward every chunk equally.
+    terms: list[str] = []
+    for word in WORD_PATTERN.findall(question.lower()):
+        if word not in STOPWORDS and word not in terms:
+            terms.append(word)
+
     if not terms:
         return {}
 

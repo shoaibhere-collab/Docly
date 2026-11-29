@@ -34,7 +34,7 @@ the required facts.
 
 How grading works, in plain language
 ------------------------------------
-`eval/questions.json` holds ten hand-written questions. Each one carries:
+`eval/questions.json` holds eleven hand-written questions. Each one carries:
 
     must_contain       facts the answer must contain, as groups of alternatives.
                        `[["25"], ["vacation"]]` means "25" AND one of
@@ -79,6 +79,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import textwrap
@@ -86,9 +87,15 @@ import time
 from pathlib import Path
 
 from src.embeddings import load_embedding_model
-from src.llm import LLMError, MissingAPIKeyError, create_client, load_environment
+from src.llm import (
+    DEFAULT_MODEL,
+    LLMError,
+    MissingAPIKeyError,
+    create_client,
+    load_environment,
+)
 from src.rag import CITATION_PATTERN, answer_question, build_context, parse_citations
-from src.retrieval import MIN_SCORE, TOP_K, retrieve
+from src.retrieval import KEYWORD_BONUS, MIN_SCORE, TOP_K, retrieve
 from src.vector_store import STORE_DIR, load_vector_store
 
 # ---------------------------------------------------------------------------
@@ -259,6 +266,10 @@ def diagnose_miss(
       * the chunk exists and scores high, but `top_k` pushed it out  -> raise TOP_K
       * the chunk exists but scores just under `min_score`           -> threshold
       * no chunk from that document scores well at all                -> chunking
+
+    Scores here are retrieval's hybrid score (cosine + keyword bonus), so the
+    same report also shows whether sharing words with the text was what made the
+    difference - which is why the bonus is part of it rather than hidden.
 
     So this searches the *whole* store with no threshold and reports where the
     best chunk from the expected file actually ranked. Local work only: it
@@ -509,10 +520,13 @@ def print_result(result: dict, position: int, total: int, threshold: float) -> N
         print("             top_k), not a wrong answer by the model.")
     if result["diagnosis"]:
         found = result["diagnosis"]
+        # Both verdicts come from the diagnosis, which measured them with the
+        # top_k and min_score this run actually used - printing them from the
+        # module defaults would be wrong under --top-k / --min-score.
         print(
             f"  Diagnosis: the best '{found['source']}' chunk was rank {found['rank']} "
             f"at score {found['score']:.3f} "
-            f"(inside top_k={found['rank'] <= TOP_K}, "
+            f"(inside top_k={found['would_be_in_top_k']}, "
             f"above min_score={found['would_pass_min_score']})"
             f" - {found['chunk_id']}"
         )
@@ -603,10 +617,17 @@ def print_summary(
             print(f"  - {result['id']}: {', '.join(reasons)}")
             if result["diagnosis"]:
                 found = result["diagnosis"]
+                # Say which of the two limits did it: a chunk outside top_k was
+                # never considered, one inside it was dropped by min_score. The
+                # earlier wording claimed the window in both cases.
+                why = (
+                    "the text is there but scored under the threshold"
+                    if found["would_be_in_top_k"]
+                    else "the text is there but outside the top-k window"
+                )
                 print(
                     f"      the chunk exists at rank {found['rank']} "
-                    f"(score {found['score']:.3f}) - so the text is there, it was "
-                    "cut off before the model"
+                    f"(score {found['score']:.3f}) - {why}"
                 )
 
     if errors:
@@ -687,7 +708,8 @@ def main(argv: list[str] | None = None) -> None:
     print(f"Store:      {STORE_DIR}")
     print(f"Eval set:   {args.eval_set}")
     print(f"Commit:     {_git_commit()}")
-    print(f"Retrieval:  top {args.top_k} chunks, minimum score {args.min_score}")
+    print(f"Retrieval:  top {args.top_k} chunks, minimum score {args.min_score}, "
+          f"keyword bonus {KEYWORD_BONUS}")
     print(f"Mode:       {'retrieval only (no model calls)' if args.retrieval_only else 'full pipeline'}\n")
 
     try:
@@ -701,7 +723,7 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(1)
 
     # One model, one client, reused for the whole run: loading either twice
-    # would dominate the runtime of a ten-question evaluation.
+    # would dominate the runtime of an eleven-question evaluation.
     model = load_embedding_model()
 
     # Chunk text straight from the saved store, so the report can say whether a
@@ -718,8 +740,6 @@ def main(argv: list[str] | None = None) -> None:
             print(f"\n{error}")
             print("\nRun with --retrieval-only to evaluate retrieval without a key.")
             sys.exit(1)
-        from src.llm import DEFAULT_MODEL
-        import os
 
         model_name = args.model or os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
 
@@ -767,6 +787,9 @@ def main(argv: list[str] | None = None) -> None:
             "model": model_name,
             "top_k": args.top_k,
             "min_score": args.min_score,
+            # Saved with the run: the score depends on it, so a result file that
+            # left it out could not be reproduced from its own settings.
+            "keyword_bonus": KEYWORD_BONUS,
             "retrieval_only": args.retrieval_only,
             "eval_set": str(args.eval_set),
             "summary": {
