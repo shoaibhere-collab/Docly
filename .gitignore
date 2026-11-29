@@ -10,6 +10,11 @@ __pycache__/
 .env
 .env.local
 
+# Uploaded documents, converted to Markdown by the UI (the three seeded
+# NovaDesk documents stay tracked; uploads are local user data)
+documents/*.pdf.md
+documents/*.txt.md
+
 # Generated data
 data/vectorstore/*
 !data/vectorstore/.gitkeep

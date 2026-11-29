@@ -308,6 +308,59 @@ words, and it leaves the chocolate-cake question returning nothing.
   between questions (`--delay`); a run stopped by a quota error reports the failure honestly rather
   than marking the question as a pass.
 
+## The interface (Step 10)
+
+`src/ui.py` is **Docly**: a Streamlit page over the pipeline Steps 2-9 built. It adds layout, wording,
+upload handling and error messages - retrieval, prompting and citations still come from the existing
+modules, unchanged.
+
+```bash
+python -m streamlit run src/ui.py
+```
+
+Then open http://127.0.0.1:8501.
+
+**What it does**
+
+- **Sidebar** - upload PDF or TXT files (15 MB each). Each upload is converted to text, written to
+  `documents/` as `<original name>.md`, and the index is rebuilt with the existing
+  `load_documents -> split_documents -> embed_chunks` chain. The list underneath shows every indexed
+  document and how many chunks each one contributes.
+- **Chat** - questions go through `answer_question()` unchanged, so an answer is still written only
+  from numbered passages, still cites `[n]`, and still refuses when nothing passes `MIN_SCORE`.
+- **Evidence** - under each answer, one pill per passage sent; the expander shows the exact chunk
+  text, its source file and its retrieval score, with the cited passages marked.
+- **States** - a welcome screen with three questions the documents answer, a spinner while the model
+  reads, a status block while a document is indexed, and readable cards for a missing key, a rate
+  limit or a network failure.
+
+**Uploads never modify the seeded documents.** The three NovaDesk files are only read; new files are
+added beside them. PDFs are text-extracted with `pypdf`, so a scanned PDF (pictures of text) is
+rejected with a message asking for OCR instead of being indexed as noise.
+
+**The key** still comes from `GEMINI_API_KEY` in `.env`: read on the server, never rendered into the
+page, and a missing key shows a setup card rather than a traceback.
+
+**Check it**
+
+```bash
+python -m src.ingest        # the upload path, in a temporary folder
+python -m src.ui --check    # the page itself, through Streamlit's test runner
+```
+
+`--check` boots the page, clicks a suggested question, verifies the answer and its citations, then
+asks something the documents cannot answer and confirms the refusal made no API call. It costs one
+Gemini request; the refusal costs none.
+
+### Known weaknesses
+
+- **The chat input is pinned to the bottom of the window**, which is Streamlit's native pattern. The
+  hero and suggestion cards sit above it instead of around it.
+- **Every document is re-embedded after an upload.** At 85 chunks that is a few seconds, and it means
+  an upload never leaves a partially built index - but it does not scale to a large archive.
+- **There is no delete button.** To remove an uploaded document, delete its `.md` file from
+  `documents/` and rebuild the store with `python -m src.vector_store`.
+
 ## Documents
 
 All three documents describe the same fictional company, NovaDesk, so answers stay consistent

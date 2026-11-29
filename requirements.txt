@@ -88,6 +88,37 @@ setuptools==84.2.1
 # Windows-only fix, see the note below.
 msvc-runtime==14.51.36231
 
+# --- Step 10: the Docly web interface (Streamlit) ---
+# Streamlit renders the page; pandas/altair/pyarrow are its own dependencies and
+# are pinned here for the same reason as everything else: a rebuild should
+# install exactly the versions this project was tested with.
+streamlit==1.58.0
+pandas==3.1.1
+pyarrow==26.0.1
+altair==6.3.0
+protobuf==7.36.2
+pillow==12.3.0
+pydeck==0.9.3
+watchdog==6.0.0
+uvicorn==0.54.0
+starlette==1.10.0
+httptools==0.9.0
+python-multipart==0.0.34
+itsdangerous==2.2.0
+blinker==1.9.0
+toml==0.10.2
+cachetools==7.3.4
+attrs==26.1.0
+referencing==0.37.0
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+rpds-py==2026.9.1
+gitpython==3.2.1
+gitdb==4.0.12
+smmap==5.0.3
+python-dateutil==4.0.0
+tzdata==2026.6
+
 # --- Step 7: Google Gemini LLM (official SDK) ---
 # The API key is NOT stored here. It goes in a .env file as GEMINI_API_KEY.
 google-genai==3.6.1

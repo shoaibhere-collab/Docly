@@ -80,8 +80,11 @@ from __future__ import annotations
 
 import importlib
 import os
+import re
 import sys
 import time
+import unicodedata
+from collections.abc import Iterator
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -276,10 +279,383 @@ def create_client(api_key: str | None = None):
 # ---------------------------------------------------------------------------
 # 3. Prompt building
 # ---------------------------------------------------------------------------
+# How much of the conversation the prompt may see: the last four turns (two
+# question/answer pairs), each trimmed to a line. Enough for "it" and "the second
+# one" to resolve, short enough not to crowd the retrieved passages.
+PROMPT_HISTORY_TURNS = 4
+PROMPT_HISTORY_CHARS = 280
+
+
+# ---------------------------------------------------------------------------
+# 3a. Which language was the question asked in?
+# ---------------------------------------------------------------------------
+# The user never picks a language, so it is read off the question itself. Two
+# signals are enough, and together they cover the languages people actually type
+# here: the Unicode script a letter belongs to, and - for Latin letters, which
+# carry no such signal - a small vocabulary of Roman Urdu function words.
+#
+# Script first, because it is nearly free and nearly perfect: a Devanagari letter
+# is Hindi, a Hangul syllable is Korean, and no word list is involved. The one
+# ambiguous script is Arabic, which several languages share; Urdu is recognised
+# inside it by the letters it added (retroflex t/d/r, the final heh, the noon
+# ghunna) and by a handful of function words.
+#
+# This is deliberately not a language model call. Detection happens on every
+# question, including refusals that cost no request, and a second API call per
+# question would double latency on a 15-requests-per-minute free tier for a
+# decision that is a string comparison.
+SCRIPT_FAMILIES: tuple[tuple[str, str, str], ...] = (
+    ("DEVANAGARI", "Hindi", "Devanagari"),
+    ("BENGALI", "Bengali", "Bengali"),
+    ("GURMUKHI", "Punjabi", "Gurmukhi"),
+    ("GUJARATI", "Gujarati", "Gujarati"),
+    ("TAMIL", "Tamil", "Tamil"),
+    ("TELUGU", "Telugu", "Telugu"),
+    ("KANNADA", "Kannada", "Kannada"),
+    ("MALAYALAM", "Malayalam", "Malayalam"),
+    ("HEBREW", "Hebrew", "Hebrew"),
+    ("GREEK", "Greek", "Greek"),
+    ("CYRILLIC", "Russian", "Cyrillic"),
+    ("THAI", "Thai", "Thai"),
+    ("HANGUL", "Korean", "Hangul"),
+    ("HIRAGANA", "Japanese", "Japanese"),
+    ("KATAKANA", "Japanese", "Japanese"),
+    ("CJK", "Chinese", "Chinese characters"),
+    ("ARABIC", "Arabic", "Arabic"),
+)
+
+# Letters Urdu added to the Arabic script, and words that are Urdu rather than
+# Arabic. Either is enough to tell the two apart in practice.
+URDU_LETTERS = frozenset("ٹڈڑںھہےۓۂ")
+URDU_WORDS = frozenset("کیا ہے ہیں کی کے کا میں آپ نہیں کیسے کتنے کتنا کیوں".split())
+ARABIC_SCRIPT_WORD = re.compile(r"[\u0600-\u06FF]+")
+
+# Roman Urdu: Urdu typed in Latin letters, the way most people here actually ask.
+# Every word below is Urdu-only, so none of them can turn an English question
+# into a misread Roman Urdu one - "main", "or" and "is" are deliberately absent
+# for exactly that reason. Two matches are required, because a single word can be
+# a coincidence and two rarely are.
+ROMAN_URDU_WORDS = frozenset(
+    """
+    aap aapka aapki aapke apna apni kya kia hai hain hy hoga hogi honge
+    ka ki ke ko mein mujhe humein hum tumhe tum ye yeh woh wo aur nahi nahin
+    nai kyun kion kaise kesay kitna kitne kitni kab kahan kaha batao bata
+    bataye chahiye chahta chahti karna karo sakta sakti sakte matlab baat
+    koi kuch bahut bohat abhi aaj phir sirf wala wali walay log kaisa kaisi
+    theek thik milta milti milte chutti chuttiyan chhutti parh likh
+    """.split()
+)
+ROMAN_URDU_THRESHOLD = 2
+
+
+def _script_family(character: str) -> str | None:
+    """The script a letter belongs to, as the first word of its Unicode name.
+
+    `unicodedata` is in the standard library, so this costs no dependency: the
+    name of a letter is literally where Unicode records its script
+    ("DEVANAGARI LETTER KA", "ARABIC LETTER TTEH").
+    """
+    name = unicodedata.name(character, "")
+    for prefix, _language, _script in SCRIPT_FAMILIES:
+        if name.startswith(prefix):
+            return prefix
+    return None
+
+
+def roman_urdu_markers(text: str) -> set[str]:
+    """The Roman Urdu function words in `text` - the evidence, not a verdict."""
+    words = set(re.findall(r"[a-z']+", (text or "").lower()))
+    return words & ROMAN_URDU_WORDS
+
+
+def _arabic_script_language(text: str) -> tuple[str, str]:
+    """Urdu or Arabic? Both share a script, so the letters and words decide."""
+    if any(character in URDU_LETTERS for character in text):
+        return "Urdu", "Arabic"
+    if set(ARABIC_SCRIPT_WORD.findall(text)) & URDU_WORDS:
+        return "Urdu", "Arabic"
+    return "Arabic", "Arabic"
+
+
+def detect_language(text: str) -> str:
+    """Describe the language `text` is written in, in words a prompt can use.
+
+    Returns a label such as "Urdu (Arabic script)" or "Roman Urdu (Latin
+    letters)". It is a description, not a switch: the prompt tells
+    the model to answer in the language of the question, so a wrong label still
+    produces the right language, and the label never has to be perfect to be
+    useful.
+
+    Latin letters are the hard case - English, Spanish, Indonesian and Roman Urdu
+    all use them - so the answer there is "English" unless Urdu function words are
+    present. Other Latin-script languages are left to the model, which can read
+    the question itself; no word list here would be more reliable.
+    """
+    text = text or ""
+    letters = [character for character in text if character.isalpha()]
+    if not letters:
+        return "English (Latin letters)"
+
+    latin_count = sum(1 for character in letters if character.isascii())
+    counts: dict[str, int] = {}
+    for character in letters:
+        if character.isascii():
+            continue
+        prefix = _script_family(character)
+        if prefix:
+            counts[prefix] = counts.get(prefix, 0) + 1
+
+    non_latin_count = sum(counts.values())
+    if counts and non_latin_count > latin_count:
+        prefix = max(counts, key=counts.get)
+        if prefix == "ARABIC":
+            language, script = _arabic_script_language(text)
+        else:
+            language, script = next(
+                (lang, scr) for pre, lang, scr in SCRIPT_FAMILIES if pre == prefix
+            )
+        return f"{language} ({script})"
+
+    if len(roman_urdu_markers(text)) >= ROMAN_URDU_THRESHOLD:
+        return "Roman Urdu (Latin letters)"
+    return "English (Latin letters)"
+
+
+# ---------------------------------------------------------------------------
+# 3b. A language the user asked for by name
+# ---------------------------------------------------------------------------
+# Detection reads the question; it cannot see a *request*. "And for
+# contractors? Please answer in English." is written in English, so detection
+# says English - but in an Urdu conversation the interesting part is that the
+# user has just said which language they want, and it must beat both the
+# question's own language and the language of earlier turns.
+#
+# The rule needs two signals together: a language named in a phrase that points
+# at how to answer ("in English", "Urdu mein", "اردو میں", "उर्दू में") *and* a
+# word that makes the sentence a request ("answer", "reply", "jawab", "جواب",
+# "जवाब", ...). One alone is not enough: "What does the handbook say about
+# Urdu?" names a language without asking for one, and an Urdu sentence uses
+# "میں" ("in") for almost everything.
+#
+# Like detection, this is a rule, not a model call: it runs on every question at
+# no cost, and a miss is not fatal - the detected language still applies, and the
+# prompt keeps its "if the user asks for a specific language, that request wins"
+# fallback for languages listed nowhere below.
+ANSWER_LANGUAGES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    # Roman Urdu first: "Roman Urdu" contains "Urdu", and the longer name is the
+    # more specific request.
+    ("Roman Urdu (Latin letters)", ("roman urdu", "romi urdu", "رومن اردو", "रोमन उर्दू")),
+    ("English (Latin letters)", ("english", "angrezi", "angrezee", "انگریزی", "अंग्रेज़ी", "अंग्रेजी")),
+    ("Urdu (Arabic script)", ("urdu", "اردو", "उर्दू")),
+    ("Hindi (Devanagari)", ("hindi", "ہندی", "हिन्दी", "हिंदी")),
+    ("Arabic (Arabic script)", ("arabic", "عربي", "अरबी")),
+    ("Bengali (Bengali)", ("bengali", "bangla", "বাংলা")),
+    ("Punjabi (Gurmukhi)", ("punjabi", "ਪੰਜਾਬੀ")),
+    ("Tamil (Tamil)", ("tamil", "தமிழ்")),
+    ("Chinese (Chinese characters)", ("chinese", "中文", "汉语")),
+    ("Japanese (Japanese)", ("japanese", "日本語")),
+    ("Russian (Cyrillic)", ("russian", "русский")),
+    ("Spanish (Latin letters)", ("spanish", "espanol", "español")),
+    ("French (Latin letters)", ("french", "francais", "français")),
+    ("German (Latin letters)", ("german", "deutsch")),
+)
+
+# Words that turn a mention of a language into a request for it. The three
+# scripts are listed because the request is often typed in the same language it
+# asks for ("جواب انگریزی میں دیں"). Substring matching is deliberate: "answers",
+# "likho", "bataein" and "जवाब" all need to count.
+REQUEST_CUES = (
+    "answer", "reply", "respond", "response", "write", "written", "say",
+    "speak", "explain", "translate", "switch", "continue", "tell", "please",
+    "plz", "jawab", "jawaab", "likh", "likho", "batao", "bata", "bataye",
+    "bolo", "bolen", "zaban", "zubaan", "tarjuma",
+    "جواب", "لکھ", "بتا", "بول", "زبان", "ترجمہ", "برائے",
+    "जवाब", "लिख", "बता", "बोल", "भाषा", "अनुवाद", "कृपया",
+)
+
+
+def _language_frame(text: str, alias: str) -> bool:
+    """Whether `alias` appears in a phrase that says *which language to use*.
+
+    Five shapes cover what people actually type: "in Urdu" / "into English",
+    "Urdu mein", "اردو میں" / "उर्दू में", and "the Urdu language". A bare mention
+    of a language does not match.
+    """
+    escaped = re.escape(alias)
+    name = rf"\b{escaped}\b" if alias.isascii() else escaped
+    patterns = (
+        rf"(?:\bin\b|\binto\b|\bto\b)\s+{name}",
+        rf"{name}\s+(?:mein|me)\b",
+        rf"{name}\s+(?:میں|में)",
+        rf"{name}\s+(?:language|script)\b",
+    )
+    return any(re.search(pattern, text, re.IGNORECASE) for pattern in patterns)
+
+
+def explicit_language_request(text: str) -> str | None:
+    """The language the user asked the answer to be in, or None.
+
+    Returns a label in the same form `detect_language()` produces, so callers can
+    treat the two interchangeably. Two signals are required - a named language in
+    a "how to answer" phrase, and a request cue - because either alone is common
+    in ordinary questions.
+
+    It can be wrong in one direction: a question *about* languages that happens to
+    read like a request ("کیا انگریزی میں جواب دیا جا سکتا ہے؟") is taken at its
+    word. That is the safer mistake - the answer arrives in the language the
+    sentence mentions, rather than ignoring a request that was really made.
+    """
+    text = " ".join((text or "").split())
+    if not text:
+        return None
+
+    lowered = text.lower()
+    if not any(cue in lowered for cue in REQUEST_CUES):
+        return None
+
+    for label, aliases in ANSWER_LANGUAGES:
+        if any(_language_frame(text, alias) for alias in aliases):
+            return label
+
+    return None
+
+
+def answer_language(question: str) -> str:
+    """The language the answer should be written in.
+
+    An explicit request wins over the language the question is written in, which
+    is the only way "And for contractors? Please answer in English" can switch an
+    Urdu conversation to English without the user starting a new one.
+    """
+    return explicit_language_request(question) or detect_language(question)
+
+
+def language_instruction(question: str) -> str:
+    """The rule that makes the answer arrive in the right language.
+
+    Written as an instruction about *the answer*, not a translation task, because
+    those are different jobs: a translated document is long and contains passages
+    nobody asked about, while the answer here must say only what the numbered
+    context supports, in the user's language, with the citations intact.
+    """
+    requested = explicit_language_request(question)
+    written_in = detect_language(question)
+
+    if requested:
+        # A request is stated as an override, in so many words: the earlier turns
+        # in the prompt are in another language, and "answer in that same
+        # language" would otherwise compete with what the user just asked for.
+        return (
+            f"\nLanguage: the user has explicitly asked for the answer in "
+            f"{requested}. That request wins - write your answer in that language "
+            f"and script even though the question itself is written in "
+            f"{written_in} and earlier answers may be in another language. Write "
+            "your own answer to the question rather than a translation of the "
+            "passages, preserving the meaning and accuracy of what the context "
+            "says. Keep names, product names, prices and technical terms as they "
+            "appear in the context, and keep the passage numbers in square "
+            "brackets. Stay in that language until the user asks for another."
+        )
+
+    return (
+        f"\nLanguage: the question is written in {written_in}. "
+        "Write your answer in that same language and script - not a translation of "
+        "the passages, but your own answer to the question, preserving the meaning "
+        "and accuracy of what the context says. Keep names, product names, prices "
+        "and technical terms as they appear in the context, and keep the passage "
+        "numbers in square brackets. Stay in that language for the rest of the "
+        "conversation unless the user writes in another language; if the user asks "
+        "for a specific language, that request wins. If this language label looks "
+        "wrong to you, follow the language the question is actually written in."
+    )
+
+
+# The retrieval step embeds questions with an English-only model
+# (all-MiniLM-L6-v2), so a question written in Urdu does not land near an English
+# passage - not because the fact is missing, but because the two texts live in
+# different corners of the vector space. Measured: the Urdu version of the
+# vacation question retrieved nothing at all and the pipeline refused with
+# "I don't know", while its English version answered from [2] at 0.71.
+#
+# So the *search* is translated, and only the search: the answer is still written
+# from the question as the user typed it, in their language. One extra request,
+# and only for a question that is not already English.
+RETRIEVAL_TRANSLATION_PROMPT = (
+    "Rewrite the question below as one short English search query for a company "
+    "document library. Keep names, product names, numbers and technical terms "
+    "exactly as they are. Reply with the query only - no explanation, no quotes, "
+    "no answer to the question."
+)
+
+
+def english_search_query(question: str, client=None) -> str:
+    """The English form of `question`, used only to search an English index.
+
+    A translation is checked before it is used, and asked for once more if it came
+    back in the original language: a model that answers "paid time off days
+    employees" gets the job done, but one that echoes the Urdu question back has
+    produced a query the index cannot read, and searching with it fails silently as
+    "I don't know" (seen once in the app, not in the script). If the second attempt
+    is still not English, the original question is used - an honest miss beats a
+    query that pretends to be translated.
+
+    An `LLMError` is left to the caller: it means Gemini is unreachable, which is
+    worth reporting rather than silently searching in a language the index cannot
+    read.
+    """
+    question = " ".join((question or "").split())
+    if not question:
+        return question
+
+    prompt = f"{RETRIEVAL_TRANSLATION_PROMPT}\n\nQuestion: {question}\nEnglish query:"
+    translated = question
+
+    for _attempt in range(2):
+        translated = " ".join(
+            generate_response(prompt, client=client, temperature=0.0).split()
+        ).strip(' "\u201c\u201d')
+        if translated and detect_language(translated).startswith("English"):
+            return translated
+
+    return translated or question
+
+
+REFUSAL_PROMPT = (
+    "The question below cannot be answered from the documents available to you. "
+    "Write one short sentence in {language} saying that the available documents do "
+    "not contain the answer to that question. Do not guess, do not offer other "
+    "help, and reply with that one sentence only.\n"
+    "\n"
+    "Question: {question}"
+)
+
+
+def refusal_in_language(language: str, question: str, client=None) -> str:
+    """The standard refusal, written in the language the question was asked in.
+
+    The English refusal is a fixed sentence in `src/rag.py`, which is right for an
+    English question and wrong for an Urdu one: a support bot that answers in Urdu
+    and then refuses in English reads as two different systems. This is only used
+    when retrieval found nothing, so it costs a request only on questions the
+    documents cannot answer - and the instruction forbids inventing anything, so
+    nothing is answered that the refusal should not answer.
+
+    The caller falls back to the fixed English sentence if this fails.
+    """
+    return " ".join(
+        generate_response(
+            REFUSAL_PROMPT.format(language=language, question=question),
+            client=client,
+            temperature=0.0,
+        ).split()
+    )
+
+
 def build_prompt(
     question: str,
     context: str | None = None,
     require_citations: bool = False,
+    history: list[dict] | None = None,
 ) -> str:
     """Combine a question (and optional context) into one prompt string.
 
@@ -311,6 +687,24 @@ def build_prompt(
             "\nCite the passages you use by their number in square brackets, for "
             "example [1]. Only cite numbers that appear in the context. Answer in "
             "a few sentences."
+        )
+
+    # Same language in, same language out - for every language, not a chosen
+    # pair. Placed after the grounding rules so it refines them (same facts, same
+    # citations) rather than competing with them.
+    instruction += language_instruction(question)
+
+    # Earlier turns are here for one reason: a follow-up ("and for contractors?",
+    # "how much is it?") cannot be understood without them. They are explicitly
+    # labelled as context for *interpretation only*, so the model does not start
+    # quoting its own previous answer as if it were a document - the grounding
+    # rule above still says the numbered passages are the only source of facts.
+    turns = _prompt_history(history)
+    if turns:
+        instruction += (
+            "\nEarlier in this conversation (use it only to understand what the "
+            "current question refers to; take facts only from the context below):\n"
+            + "\n".join(turns)
         )
 
     return (
@@ -391,6 +785,7 @@ def generate_response(
     thinking_budget: int | None = THINKING_BUDGET,
     retry_backoff: float | None = None,
     require_citations: bool = False,
+    history: list[dict] | None = None,
 ) -> str:
     """Send `prompt` (plus optional `context`) to Gemini and return the reply text.
 
@@ -447,7 +842,10 @@ def generate_response(
                 response = client.models.generate_content(
                     model=model,
                     contents=build_prompt(
-                        prompt, context, require_citations=require_citations
+                        prompt,
+                        context,
+                        require_citations=require_citations,
+                        history=history,
                     ),
                     config=types.GenerateContentConfig(
                         temperature=temperature,
@@ -546,6 +944,196 @@ def generate_response(
         )
 
     return text
+
+
+# Citation markers seen in earlier answers, e.g. "[1]", "[2, 4]".
+HISTORY_CITATION_PATTERN = re.compile(r"\[\s*\d+(?:\s*[,;]\s*\d+)*\s*\]")
+
+
+def _prompt_history(history: list[dict] | None) -> list[str]:
+    """The last few turns as one-line `User: ...` / `Assistant: ...` strings.
+
+    Citation numbers are removed on the way in. Passage numbers are assigned per
+    question, so `[1]` in a previous answer points at a different chunk than `[1]`
+    in today's context - leaving it in invites the model to copy a number that now
+    means something else, which is precisely the kind of confidently wrong citation
+    this project is built to avoid.
+    """
+    lines: list[str] = []
+
+    for turn in (history or [])[-PROMPT_HISTORY_TURNS:]:
+        role = turn.get("role")
+        text = " ".join(str(turn.get("content") or "").split())
+        if role not in {"user", "assistant"} or not text:
+            continue
+        text = " ".join(HISTORY_CITATION_PATTERN.sub("", text).split())
+        if not text:
+            continue
+        if len(text) > PROMPT_HISTORY_CHARS:
+            text = text[:PROMPT_HISTORY_CHARS].rstrip() + "…"
+        lines.append(f"{'User' if role == 'user' else 'Assistant'}: {text}")
+
+    return lines
+
+
+def generate_response_stream(
+    prompt: str,
+    context: str | None = None,
+    client=None,
+    model: str | None = None,
+    temperature: float = TEMPERATURE,
+    max_output_tokens: int = MAX_OUTPUT_TOKENS,
+    thinking_budget: int | None = THINKING_BUDGET,
+    retry_backoff: float | None = None,
+    require_citations: bool = False,
+    history: list[dict] | None = None,
+) -> Iterator[str]:
+    """Send the same request as `generate_response()` and yield the reply in pieces.
+
+    The model writes at roughly the speed a person reads, so waiting for the last
+    token before showing anything wastes most of a second and a half. This opens
+    the request as a stream and hands each piece to the caller as it arrives; the
+    caller joins the pieces to get the answer.
+
+    Two deliberate differences from `generate_response()`:
+
+      * A failure *after* the first piece has been sent raises `LLMError` at
+        once. Re-sending the request would repeat the answer on screen, so a
+        partial reply cannot be retried - it is reported instead.
+      * A reply cut off by the output cap is not an error here, because the words
+        are already visible. The reason is recorded in
+        `generate_response_stream.last_finish_reason` ("MAX_TOKENS") so the caller
+        can say the answer may be incomplete.
+
+    Citations are unaffected by streaming: the caller parses the *joined* text,
+    so a `[2, 4]` split across two pieces is one citation again by the time it is
+    read.
+    """
+    _genai, genai_errors, types = _require_genai()
+
+    if not prompt or not prompt.strip():
+        raise ValueError("prompt must not be empty")
+
+    if client is None:
+        client = create_client()
+
+    model = model or os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
+    key_for_redaction = os.environ.get(API_KEY_ENV_VAR, "")
+    backoff = RETRY_BACKOFF_SECONDS if retry_backoff is None else retry_backoff
+    network_errors = _transport_error_types()
+
+    thinking = (
+        types.ThinkingConfig(thinking_budget=thinking_budget)
+        if thinking_budget is not None
+        else None
+    )
+    received = False
+    finish_reason: str | None = None
+
+    try:
+        for attempt in range(1, MAX_RETRIES + 1):
+            extra = {"thinking_config": thinking} if thinking is not None else {}
+
+            try:
+                stream = client.models.generate_content_stream(
+                    model=model,
+                    contents=build_prompt(
+                        prompt,
+                        context,
+                        require_citations=require_citations,
+                        history=history,
+                    ),
+                    config=types.GenerateContentConfig(
+                        temperature=temperature,
+                        max_output_tokens=max_output_tokens,
+                        **extra,
+                    ),
+                )
+
+                for chunk in stream:
+                    reason = _finish_reason(chunk)
+                    if reason:
+                        finish_reason = reason
+                    piece = getattr(chunk, "text", None) or ""
+                    if piece:
+                        received = True
+                        yield piece
+                break
+
+            except (genai_errors.ClientError, genai_errors.ServerError) as error:
+                code = getattr(error, "code", None)
+
+                # Retries are only possible before the first word is on screen.
+                if (
+                    not received
+                    and code == 400
+                    and thinking is not None
+                    and attempt < MAX_RETRIES
+                ):
+                    thinking = None
+                    continue
+
+                if (
+                    not received
+                    and code in TRANSIENT_STATUS_CODES
+                    and attempt < MAX_RETRIES
+                ):
+                    time.sleep(backoff * attempt)
+                    continue
+
+                if received:
+                    raise LLMError(
+                        redact(
+                            "The answer stopped part-way through: the connection or "
+                            f"the model failed after it had started (attempt {attempt}). "
+                            "Ask again to get a complete answer. Details: "
+                            f"{type(error).__name__}: {getattr(error, 'message', error)}",
+                            key_for_redaction,
+                        )
+                    ) from None
+
+                if isinstance(error, genai_errors.ClientError):
+                    raise LLMError(
+                        redact(_describe_client_error(error, model), key_for_redaction)
+                    ) from None
+                raise LLMError(
+                    redact(_describe_server_error(error, attempt, model), key_for_redaction)
+                ) from None
+
+            except network_errors as error:
+                if not received and attempt < MAX_RETRIES:
+                    time.sleep(backoff * attempt)
+                    continue
+
+                raise LLMError(
+                    redact(
+                        "Could not reach Gemini. Check your internet connection and "
+                        "try again.\n"
+                        f"Tried {attempt} times. Details: "
+                        f"{type(error).__name__}: {error}",
+                        key_for_redaction,
+                    )
+                ) from None
+
+            # As in `generate_response`: no bare `except Exception`. A bug here
+            # must surface unchanged, not be disguised as a network problem.
+        else:
+            raise LLMError("Gemini produced no response after several attempts.")
+    finally:
+        # Read by the caller after the stream ends; recorded even on failure so a
+        # stale reason from an earlier answer is never reported.
+        generate_response_stream.last_finish_reason = finish_reason
+
+    if not received:
+        raise LLMError(
+            "Gemini returned an empty response (it may have been blocked by a "
+            "safety filter). Details: see the terminal running Streamlit."
+        )
+
+
+# Set by `generate_response_stream`: the reason this stream ended ("STOP",
+# "MAX_TOKENS", ...), for the caller to report a cut-off answer.
+generate_response_stream.last_finish_reason = None  # type: ignore[attr-defined]
 
 
 # Set by `generate_response` after each call, for the report only.
