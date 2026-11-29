@@ -1,0 +1,29 @@
+# Docly - Streamlit theme.
+#
+# Streamlit's own widgets (chat input, uploader, expander, buttons) take their
+# base colours from here, so they match the stylesheet in src/ui.py instead of
+# fighting it. The stylesheet does the layout; this file sets the palette.
+
+[theme]
+base = "light"
+# The same tokens as the stylesheet in src/ui.py: paper, ink, one deep blue.
+# Streamlit's own widgets (focus rings, the uploader button, sliders) take their
+# colours from here, so they never have to fight the layout rules.
+primaryColor = "#1E4B8F"
+backgroundColor = "#FAF8F4"
+secondaryBackgroundColor = "#F4F1E9"
+textColor = "#16171A"
+font = "sans serif"
+
+[server]
+headless = true
+runOnSave = false
+# Matches MAX_UPLOAD_BYTES in src/ingest.py, so the uploader's own hint and the
+# app's rejection message can never disagree.
+maxUploadSize = 15
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
