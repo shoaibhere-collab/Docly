@@ -5,7 +5,7 @@
     "text": "# NovaDesk — Company Profile\n\n## Company Overview\n\nNovaDesk is a software company that builds customer support and workplace productivity tools for small and mid-sized businesses. The company was founded in 2016 in Toronto, Canada, by three former support-team leads who were frustrated by how much time agents lost switching between disconnected tools.\n\nToday NovaDesk employs 240 people across 12 countries and serves more than 9,000 customer organisations. The company operates two offices:\n\n-",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -21,7 +21,7 @@
     "text": "countries and serves more than 9,000 customer organisations. The company operates two offices:\n\n- **Headquarters — Toronto, Canada:** 420 Harbour Line, Suite 1200, Toronto, Ontario M5J 2T6\n- **European office — Lisbon, Portugal:** Rua da Prata 84, 3rd Floor, 1100-052 Lisbon\n\nNovaDesk is a private company funded by its founders and a single institutional investor. It does not publish revenue figures publicly. The company's fiscal year runs from 1 January to 31 December.\n\nNovaDesk is a",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -37,7 +37,7 @@
     "text": "figures publicly. The company's fiscal year runs from 1 January to 31 December.\n\nNovaDesk is a **hybrid-first** company: most roles work three days per week in an office and two days remotely, while a smaller number of roles are fully remote by design.\n\n## Mission and Vision\n\n**Mission:** To give every support team the clarity, speed, and calm of a well-organised desk — no matter how small the team.\n\n**Vision:** A world where customers never have to repeat themselves, and where support agents",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -53,7 +53,7 @@
     "text": "A world where customers never have to repeat themselves, and where support agents spend their day solving problems instead of searching for information.\n\n**Strategic priorities for 2026:**\n\n1. Make NovaDesk Flow the default automation layer for support teams.\n2. Grow Insights from reporting tool to proactive recommendation engine.\n3. Keep gross platform uptime above 99.9% across all regions.\n4. Expand the partner programme in Europe and Latin America.\n\n## Products\n\nNovaDesk sells four products.",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -69,7 +69,7 @@
     "text": "the partner programme in Europe and Latin America.\n\n## Products\n\nNovaDesk sells four products. All four are part of one platform and share the same login, the same customer records, and the same billing account.\n\n### 1. NovaDesk Helpdesk\n\nThe core product. A shared inbox and ticketing system that collects requests from email, chat, the in-app widget, and the public API into a single queue. Helpdesk includes ticket assignment, collision detection, canned replies, SLA timers, customer history,",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -85,7 +85,7 @@
     "text": "includes ticket assignment, collision detection, canned replies, SLA timers, customer history, and a self-service help centre.\n\n### 2. NovaDesk Flow\n\nA visual workflow builder that automates repetitive support work. Workflows are built from a trigger (for example \"ticket created\"), optional conditions (\"priority is High and the customer is on the Growth plan\"), and one or more actions (assign, tag, notify, update a field, call a webhook). Flow requires no code, although advanced users can run",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -101,7 +101,7 @@
     "text": "notify, update a field, call a webhook). Flow requires no code, although advanced users can run small scripts inside an action.\n\n### 3. NovaDesk Insights\n\nThe analytics product. Insights turns ticket and workflow data into dashboards and scheduled reports: first-response time, resolution time, backlog age, agent workload, CSAT, and SLA compliance. Insights refreshes its data every 15 minutes and can export to CSV or PDF.\n\n### 4. NovaDesk Inbox\n\nA lightweight shared inbox for teams that are not",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -117,7 +117,7 @@
     "text": "can export to CSV or PDF.\n\n### 4. NovaDesk Inbox\n\nA lightweight shared inbox for teams that are not ready for full ticketing — sales enquiries, partnerships, and internal shared mailboxes. Inbox items can be converted into Helpdesk tickets with one click.\n\n### Plans and Pricing\n\n| Plan | Price | Included |\n| --- | --- | --- |\n| Starter | $19 per agent / month (billed annually) | Helpdesk, Inbox, 10 active Flow workflows, 13 months of Insights history |\n| Growth | $39 per agent / month (billed",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -133,7 +133,7 @@
     "text": "10 active Flow workflows, 13 months of Insights history |\n| Growth | $39 per agent / month (billed annually) | Helpdesk, Inbox, Flow, Insights, 50 active Flow workflows, 13 months of history, 99.9% uptime SLA |\n| Enterprise | Custom pricing | Everything in Growth, unlimited active workflows, 36 months of history, 99.95% uptime SLA, single sign-on enforcement, dedicated success manager |\n\nAll plans include unlimited customer records and a 14-day free trial. Annual billing is discounted by two",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -149,7 +149,7 @@
     "text": "include unlimited customer records and a 14-day free trial. Annual billing is discounted by two months compared to monthly billing.\n\n## Departments\n\nNovaDesk is organised into seven departments:\n\n| Department | Responsibility | Contact |\n| --- | --- | --- |\n| Engineering | Builds and operates the platform, infrastructure, and mobile apps | engineering-leads@novadesk.example |\n| Product | Roadmap, research, design, and release planning | product@novadesk.example |\n| Customer Success | Support",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -165,7 +165,7 @@
     "text": "research, design, and release planning | product@novadesk.example |\n| Customer Success | Support agents, onboarding, and enterprise accounts | support@novadesk.example |\n| Sales & Marketing | New business, partner programme, brand and content | sales@novadesk.example |\n| People (HR) | Hiring, benefits, policies, and employee experience | people@novadesk.example |\n| Finance & Legal | Billing, procurement, contracts, and compliance | finance@novadesk.example |\n| Security & Trust | Security",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -181,7 +181,7 @@
     "text": "procurement, contracts, and compliance | finance@novadesk.example |\n| Security & Trust | Security reviews, incident response, audits, and privacy | security@novadesk.example |\n\nEvery department publishes a quarterly objectives document and holds a 30-minute all-hands review at the end of each quarter.\n\n## Business Hours\n\n- **Company business hours:** Monday to Friday, 09:00–17:00 Eastern Time (ET).\n- **Customer support hours:** Monday to Friday, 07:00–21:00 ET; Saturday and Sunday, 09:00–17:00",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -197,7 +197,7 @@
     "text": "**Customer support hours:** Monday to Friday, 07:00–21:00 ET; Saturday and Sunday, 09:00–17:00 ET (chat and email only — no phone support on weekends).\n- **Engineering on-call:** 24 hours a day, every day, for production incidents.\n- **Public holidays:** NovaDesk observes Canadian statutory holidays and Portuguese national holidays in the Lisbon office. Support runs a reduced holiday rota so that Growth and Enterprise customers always reach a human.\n\nEastern Time is UTC−5 in winter and UTC−4",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -213,7 +213,7 @@
     "text": "Growth and Enterprise customers always reach a human.\n\nEastern Time is UTC−5 in winter and UTC−4 during daylight saving. Lisbon is UTC+0 in winter and UTC+1 in summer.\n\n## Contact Information\n\n- **General enquiries:** hello@novadesk.example\n- **Customer support:** support@novadesk.example\n- **Sales:** sales@novadesk.example\n- **Human resources:** people@novadesk.example\n- **Security and privacy:** security@novadesk.example\n- **Press:** press@novadesk.example\n- **Main phone (Toronto):** +1 (416)",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -229,7 +229,7 @@
     "text": "security@novadesk.example\n- **Press:** press@novadesk.example\n- **Main phone (Toronto):** +1 (416) 555-0100\n- **Support phone:** +1 (416) 555-0184 (weekdays 07:00–21:00 ET)\n- **Help centre:** help.novadesk.example\n- **Status page:** status.novadesk.example\n- **Mailing address:** 420 Harbour Line, Suite 1200, Toronto, Ontario M5J 2T6, Canada\n\n## Company Values\n\nNovaDesk hires and reviews people against five values:\n\n1. **Clarity over cleverness.** Write the simple explanation. If a customer",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -245,7 +245,7 @@
     "text": "against five values:\n\n1. **Clarity over cleverness.** Write the simple explanation. If a customer needs a manual to understand an answer, the answer is wrong.\n2. **Own the outcome.** A ticket is not done when it is reassigned; it is done when the customer is unblocked.\n3. **Assume good intent.** Customers are frustrated with a problem, not with you.\n4. **Small, honest steps.** Ship something useful this week and say plainly what is not ready yet.\n5. **Protect the quiet.** Deep work needs",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -261,7 +261,7 @@
     "text": "useful this week and say plainly what is not ready yet.\n5. **Protect the quiet.** Deep work needs uninterrupted time, so meetings are optional by default and always have an agenda.\n\n## Trust, Security, and Compliance\n\nNovaDesk is SOC 2 Type II certified (most recently renewed in March 2026) and processes customer data under a Data Processing Agreement. Customer data is stored in the region selected at sign-up: US-East (Virginia), EU-West (Frankfurt), or AP-Southeast (Singapore). Data is",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -277,7 +277,7 @@
     "text": "selected at sign-up: US-East (Virginia), EU-West (Frankfurt), or AP-Southeast (Singapore). Data is encrypted in transit with TLS 1.2 or higher and at rest with AES-256. NovaDesk is GDPR compliant, supports data export and deletion requests, and publishes post-incident reports for any outage longer than 30 minutes.",
     "metadata": {
       "source": "company_profile.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\company_profile.md",
+      "file_path": "documents/company_profile.md",
       "file_type": "markdown",
       "character_count": 7118,
       "word_count": 1078,
@@ -293,7 +293,7 @@
     "text": "# NovaDesk — Customer Support FAQ\n\n_This article covers NovaDesk Helpdesk, Flow, Insights, and Inbox. It is written for customer administrators and support agents._\n\n## 1. Product Information\n\nNovaDesk is a customer support and productivity platform with four products on one account:\n\n- **Helpdesk** — shared inbox and ticketing, with assignment, canned replies, SLA timers, and a self-service help centre.\n- **Flow** — a visual workflow builder that automates repetitive support work using",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -309,7 +309,7 @@
     "text": "help centre.\n- **Flow** — a visual workflow builder that automates repetitive support work using triggers, conditions, and actions.\n- **Insights** — dashboards and scheduled reports on response time, resolution time, backlog, workload, CSAT, and SLA compliance. Data refreshes every 15 minutes.\n- **Inbox** — a lightweight shared mailbox for teams not ready for full ticketing; items can be converted into Helpdesk tickets in one click.\n\n**Plans:**\n\n| Plan | Price | Active Flow workflows | Insights",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -325,7 +325,7 @@
     "text": "into Helpdesk tickets in one click.\n\n**Plans:**\n\n| Plan | Price | Active Flow workflows | Insights history | Uptime SLA |\n| --- | --- | --- | --- | --- |\n| Starter | $19 per agent / month | 10 | 13 months | None |\n| Growth | $39 per agent / month | 50 | 13 months | 99.9% |\n| Enterprise | Custom | Unlimited | 36 months | 99.95% |\n\nPrices are shown for annual billing; monthly billing costs two months more per year. Every plan includes unlimited customer records and a 14-day free trial. An agent",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -341,7 +341,7 @@
     "text": "more per year. Every plan includes unlimited customer records and a 14-day free trial. An agent seat is any user who can reply to customers; read-only viewers are free on Growth and Enterprise.\n\n## 2. How to Create a Support Ticket\n\nYou can create a ticket in five ways:\n\n1. **Help centre portal** — go to help.novadesk.example and click **Submit a request**.\n2. **Email** — send a message to support@novadesk.example. The subject line becomes the ticket subject and attachments are carried over.\n3.",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -357,7 +357,7 @@
     "text": "The subject line becomes the ticket subject and attachments are carried over.\n3. **In-app widget** — click the help bubble in the bottom-right corner of the NovaDesk app.\n4. **Chat** — start a conversation with the support bot and choose **Talk to a human**; the transcript is attached to the ticket.\n5. **API** — `POST https://api.novadesk.example/v2/tickets` with a JSON body containing `subject`, `description`, `requester_email`, and optionally `priority` and `attachments`.\n\nEvery ticket",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -373,7 +373,7 @@
     "text": "`description`, `requester_email`, and optionally `priority` and `attachments`.\n\nEvery ticket receives an ID in the format **ND-#####** (for example, ND-48213). Please include the ticket ID in any follow-up email so it is added to the existing conversation instead of creating a duplicate.\n\n**Required information for faster help:** the affected product (Helpdesk, Flow, Insights, or Inbox), the exact steps that led to the problem, what you expected to happen, what actually happened, the",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -389,7 +389,7 @@
     "text": "the exact steps that led to the problem, what you expected to happen, what actually happened, the approximate time of the issue including your time zone, and any error message or screenshot.\n\n## 3. Ticket Tracking\n\n- **Portal:** sign in at help.novadesk.example and open **My requests**. All tickets where you are the requester appear here with their current status and full history.\n- **Email:** every update includes the ticket ID and a direct link. Reply to the email to add a comment; do not",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -405,7 +405,7 @@
     "text": "every update includes the ticket ID and a direct link. Reply to the email to add a comment; do not change the subject line, or a new ticket may be created.\n- **In-app:** the widget shows your open tickets and unread replies.\n- **Notifications:** email notifications are on by default. Administrators can add Slack or Microsoft Teams notifications per queue under **Settings → Notifications**.\n- **Shared visibility:** if you are an agent, the ticket appears in the queue selected by your team's",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -421,7 +421,7 @@
     "text": "**Shared visibility:** if you are an agent, the ticket appears in the queue selected by your team's routing rules, not in \"My requests\".\n\n## 4. Ticket Statuses\n\n| Status | Meaning |\n| --- | --- |\n| **New** | Created but not yet opened by an agent |\n| **Open** | An agent has picked it up and is working on it |\n| **Pending Customer** | Waiting for information or confirmation from you; the SLA timer pauses |\n| **Suspended** | Parked on a linked bug or a third-party dependency; a reason is always",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -437,7 +437,7 @@
     "text": "pauses |\n| **Suspended** | Parked on a linked bug or a third-party dependency; a reason is always recorded |\n| **Resolved** | A solution has been provided; the ticket reopens automatically if you reply |\n| **Closed** | Final state. Resolved tickets close automatically after **7 days** if there is no reply |\n\nOnly an agent can change a status. You can reopen a Resolved ticket by replying within the 7-day window; after it is Closed, open a new ticket and reference the old ID.\n\n**Priorities** set",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -453,7 +453,7 @@
     "text": "7-day window; after it is Closed, open a new ticket and reference the old ID.\n\n**Priorities** set the response target: **P1 Critical** (platform unavailable or data loss), **P2 High** (major feature unusable, no workaround), **P3 Normal** (default), **P4 Low** (question, cosmetic issue, or feature request). Priority can be changed by support if it does not match the impact you describe.\n\n## 5. Login Troubleshooting\n\nIf you cannot sign in:\n\n1. Check that you are using the correct email address",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -469,7 +469,7 @@
     "text": "Troubleshooting\n\nIf you cannot sign in:\n\n1. Check that you are using the correct email address and that your organisation's single sign-on is selected (Google, Microsoft, or Okta). Using a password on an SSO-enabled account will fail.\n2. Clear cookies for `*.novadesk.example` or try a private/incognito window. Third-party cookie blocking in some browsers interrupts the SSO redirect.\n3. Make sure the system clock on your device is accurate — an incorrect clock invalidates security tokens.\n4. If",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -485,7 +485,7 @@
     "text": "the system clock on your device is accurate — an incorrect clock invalidates security tokens.\n4. If your organisation enforces SSO, the \"Forgot password\" link is intentionally hidden; contact your NovaDesk administrator.\n5. **Lockout:** after **5 failed attempts**, the account locks for **15 minutes**. The lock clears automatically; there is no unlock link.\n6. Check status.novadesk.example for an active incident before assuming a local problem.\n\nAdministrators can review sign-in events under",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -501,7 +501,7 @@
     "text": "an active incident before assuming a local problem.\n\nAdministrators can review sign-in events under **Settings → Security → Sign-in activity** for the last 30 days.\n\n## 6. Password Reset\n\n- Click **Forgot password?** on the sign-in page and enter your email address.\n- The reset link is valid for **60 minutes**, can be used **once**, and is sent from no-reply@novadesk.example. Check spam and the \"Promotions\" tab if it does not arrive within 10 minutes.\n- Passwords must be at least **12",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -517,7 +517,7 @@
     "text": "and the \"Promotions\" tab if it does not arrive within 10 minutes.\n- Passwords must be at least **12 characters**. NovaDesk checks new passwords against known breached lists and rejects them.\n- Passwords expire every **180 days** for accounts without two-factor authentication; accounts with 2FA enabled never expire.\n- Two-factor authentication is optional for agents and **mandatory for administrators**.\n- If you no longer have access to your email address, an administrator in your organisation",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -533,7 +533,7 @@
     "text": "If you no longer have access to your email address, an administrator in your organisation must update it under **Settings → Users**. NovaDesk support cannot change account email addresses without written confirmation from an organisation owner.\n- Support agents will never ask you for your password. Treat any such request as phishing and report it to security@novadesk.example.\n\n## 7. File Attachments\n\n- Maximum size: **25 MB per file**.\n- Maximum **10 files per message**, and **100 MB total per",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -549,7 +549,7 @@
     "text": "Maximum size: **25 MB per file**.\n- Maximum **10 files per message**, and **100 MB total per ticket**.\n- Supported types: PDF, PNG, JPG, GIF, CSV, TXT, DOCX, XLSX, PPTX, and ZIP.\n- Unsupported types are rejected with the error `415 Unsupported file type`. Renaming a file does not bypass the check.\n- Attachments are scanned for malware. A file that fails the scan is removed and the message is flagged for the agent.\n- Attachments are stored in the region selected for your account and are deleted",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -565,7 +565,7 @@
     "text": "for the agent.\n- Attachments are stored in the region selected for your account and are deleted **90 days** after the ticket is closed.\n- **Screenshot tip:** include the full browser window, including the URL bar, and the timestamp if visible. This resolves a large share of issues on the first reply.\n\n## 8. Common Troubleshooting\n\n**Emails from customers are not creating tickets.** Check that the address is still verified under **Settings → Channels → Email**. A domain change requires a new DNS",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -581,7 +581,7 @@
     "text": "address is still verified under **Settings → Channels → Email**. A domain change requires a new DNS record, which can take up to 24 hours to propagate. Also check the spam folder of the connected mailbox.\n\n**Customers are not receiving replies.** Ask them to check spam and to add support@novadesk.example to their allowlist. Verify the \"From\" address in **Settings → Channels → Email Outbound**. Sending domains must pass SPF, DKIM, and DMARC; the setup wizard shows each check.\n\n**Widget does not",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -597,7 +597,7 @@
     "text": "domains must pass SPF, DKIM, and DMARC; the setup wizard shows each check.\n\n**Widget does not appear on my website.** Confirm the snippet is placed before the closing `</body>` tag, that no content security policy blocks `cdn.novadesk.example`, and that the widget is enabled for the correct environment.\n\n**Reports show different numbers than the queue.** Insights counts a ticket in the period when it was **created**, while queue views count it by **current status**. Apply the same date filter",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -613,7 +613,7 @@
     "text": "it was **created**, while queue views count it by **current status**. Apply the same date filter and metric definition to both.\n\n**Flow workflow is not triggering.** Check that the workflow is **Active**, that the trigger filters match (for example, the ticket priority), and review the run log under **Flow → Runs** for the last execution and its error.\n\n**Page is slow or shows stale data.** Refresh with Ctrl/Cmd+Shift+R. Insights data can be up to 15 minutes old by design; Helpdesk screens",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -629,7 +629,7 @@
     "text": "with Ctrl/Cmd+Shift+R. Insights data can be up to 15 minutes old by design; Helpdesk screens update instantly.\n\n**Data appears in the wrong region.** Region is fixed at account creation. Migrating between US-East, EU-West, and AP-Southeast requires a project with the Customer Success team and a scheduled maintenance window.\n\n## 9. NovaDesk Flow Workflows\n\nFlow automates repetitive work without code. Every workflow has three parts:\n\n- **Trigger** — what starts it: ticket created, ticket updated,",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -645,7 +645,7 @@
     "text": "Every workflow has three parts:\n\n- **Trigger** — what starts it: ticket created, ticket updated, status changed, SLA breached, scheduled time, inbound webhook, or a new Inbox item.\n- **Conditions** — optional filters, for example \"priority is P2 and the customer's plan is Growth\".\n- **Actions** — what happens: assign to a team or agent, add a tag, set a field, send a canned reply, notify a Slack channel, or call a webhook.\n\nDetails that matter in practice:\n\n- **Limits:** 10 active workflows on",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -661,7 +661,7 @@
     "text": "channel, or call a webhook.\n\nDetails that matter in practice:\n\n- **Limits:** 10 active workflows on Starter, 50 on Growth, unlimited on Enterprise. Inactive (draft) workflows do not count toward the limit.\n- **Timing:** schedule-based workflows run at most once every **60 seconds**; event-based workflows (ticket created, webhook) run within a few seconds.\n- **Loop protection:** a workflow cannot trigger itself. An action that updates a ticket will not re-run the same workflow, but it can",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -677,7 +677,7 @@
     "text": "trigger itself. An action that updates a ticket will not re-run the same workflow, but it can trigger a different one.\n- **Testing:** use **Test run** with a sample ticket before activating. Test runs do not send customer-visible replies.\n- **Templates:** the library includes starter templates for triage, SLA escalation, VIP routing, and CSAT follow-up.\n- **Errors:** a failed action retries **3 times** with exponential backoff, then the run is marked Failed and the workflow owner is emailed.",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -693,7 +693,7 @@
     "text": "times** with exponential backoff, then the run is marked Failed and the workflow owner is emailed. Runs are retained for **30 days**.\n\n## 10. NovaDesk Insights Analytics\n\n- **Dashboards:** first-response time, resolution time, backlog age, tickets by channel, agent workload, CSAT, and SLA compliance. Each dashboard can be filtered by queue, team, tag, and date range.\n- **Custom reports:** build a report from any metric and dimension, then save it to a shared folder or schedule it.\n-",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -709,7 +709,7 @@
     "text": "build a report from any metric and dimension, then save it to a shared folder or schedule it.\n- **Refresh:** data refreshes every **15 minutes**. The timestamp in the top-right corner shows the last successful refresh.\n- **History:** 13 months on Starter and Growth, 36 months on Enterprise. Data older than the retention window is permanently deleted and cannot be restored.\n- **Exports:** CSV and PDF for any dashboard or report. Scheduled reports can be emailed weekly or monthly to any address",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -725,7 +725,7 @@
     "text": "PDF for any dashboard or report. Scheduled reports can be emailed weekly or monthly to any address in your organisation.\n- **Metric definitions:** first-response time is measured from ticket creation to the first public agent reply (internal notes do not count). Resolution time stops when the status becomes Resolved. CSAT is collected on a 1–5 scale from the survey sent when the ticket is resolved, and tickets without a response are excluded from the average.\n- **Permissions:** viewers can see",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -741,7 +741,7 @@
     "text": "and tickets without a response are excluded from the average.\n- **Permissions:** viewers can see dashboards but not build reports; analysts can build; administrators control all sharing settings.\n\n## 11. Customer Support Hours\n\n- **Monday to Friday:** 07:00–21:00 Eastern Time (ET)\n- **Saturday and Sunday:** 09:00–17:00 ET — chat and email only, no phone support\n- **Public holidays:** reduced rota covering all queues; Growth and Enterprise customers are always answered by a human\n- **Engineering",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -757,7 +757,7 @@
     "text": "covering all queues; Growth and Enterprise customers are always answered by a human\n- **Engineering on-call:** 24/7 for P1 incidents, every day of the year\n\nET is UTC−5 in winter and UTC−4 during daylight saving time. Tickets received outside support hours are queued and answered in the order received when support reopens. P1 tickets raised outside hours always page the on-call engineer.\n\n## 12. Contact Details\n\n- **Support email:** support@novadesk.example\n- **Help centre and ticket portal:**",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -773,7 +773,7 @@
     "text": "Contact Details\n\n- **Support email:** support@novadesk.example\n- **Help centre and ticket portal:** help.novadesk.example\n- **Support phone:** +1 (416) 555-0184 (Monday to Friday, 07:00–21:00 ET)\n- **Sales:** sales@novadesk.example\n- **Security and privacy:** security@novadesk.example\n- **Status page:** status.novadesk.example\n- **Headquarters:** 420 Harbour Line, Suite 1200, Toronto, Ontario M5J 2T6, Canada\n- **European office:** Rua da Prata 84, 3rd Floor, 1100-052 Lisbon, Portugal\n\n## 13.",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -789,7 +789,7 @@
     "text": "2T6, Canada\n- **European office:** Rua da Prata 84, 3rd Floor, 1100-052 Lisbon, Portugal\n\n## 13. Response Time Expectations\n\nFirst-response targets during support hours, by plan and priority:\n\n| Priority | Starter | Growth | Enterprise |\n| --- | --- | --- | --- |\n| P1 Critical | 1 hour | 1 hour | **30 minutes** |\n| P2 High | 8 business hours | 4 business hours | **2 business hours** |\n| P3 Normal | 1 business day | 1 business day | **4 business hours** |\n| P4 Low | 3 business days | 2 business",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -805,7 +805,7 @@
     "text": "| 1 business day | 1 business day | **4 business hours** |\n| P4 Low | 3 business days | 2 business days | **1 business day** |\n\n- \"Business hours\" means the support hours above, so a P3 ticket raised at 18:00 ET on Friday is answered by end of day Monday.\n- SLA timers pause while a ticket is **Pending Customer** and while it is **Suspended**.\n- Response targets cover the first reply, not the final fix. Complex issues receive a workaround or an update at least every **2 business days**.\n-",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -821,7 +821,7 @@
     "text": "final fix. Complex issues receive a workaround or an update at least every **2 business days**.\n- Breaching an SLA does not change the priority automatically; support reviews breaches weekly and contacts affected accounts.\n\n## 14. Frequently Asked Questions\n\n**Do I need a credit card for the free trial?** No. The trial runs for 14 days and ends without charge; you choose a plan to continue.\n\n**Can I change plans later?** Yes. Upgrades apply immediately and are pro-rated. Downgrades take effect",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -837,7 +837,7 @@
     "text": "I change plans later?** Yes. Upgrades apply immediately and are pro-rated. Downgrades take effect at the end of the current billing period, and workflows above the new limit are paused, not deleted.\n\n**How are agent seats counted?** One seat per user who can reply to customers. Read-only viewers are free. Seats are billed for the whole month in which they are added.\n\n**Can I import from another helpdesk?** Yes. CSV import is available on every plan, and native importers for Zendesk, Freshdesk,",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -853,7 +853,7 @@
     "text": "Yes. CSV import is available on every plan, and native importers for Zendesk, Freshdesk, and Intercom are available on Growth and Enterprise. Imports run in the background and email a summary when finished.\n\n**Which languages does the interface support?** English, French, Portuguese, Spanish, and German. Customer-facing text and canned replies can be in any language.\n\n**Can I customise the help centre domain?** Yes, on Growth and Enterprise. Add a CNAME record and verify it under **Settings →",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -869,7 +869,7 @@
     "text": "centre domain?** Yes, on Growth and Enterprise. Add a CNAME record and verify it under **Settings → Help centre → Domain**. Certificates are issued automatically and usually activate within 60 minutes.\n\n**Where is my data stored?** US-East (Virginia), EU-West (Frankfurt), or AP-Southeast (Singapore), selected at sign-up. Data cannot be moved without a migration project.\n\n**Is NovaDesk secure?** NovaDesk is SOC 2 Type II certified and GDPR compliant. Data is encrypted with TLS 1.2+ in transit",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -885,7 +885,7 @@
     "text": "NovaDesk is SOC 2 Type II certified and GDPR compliant. Data is encrypted with TLS 1.2+ in transit and AES-256 at rest. A full security package is available from security@novadesk.example under NDA.\n\n**What is the uptime guarantee?** 99.9% monthly uptime on Growth and 99.95% on Enterprise. Service credits are 10% of the monthly fee for each 0.1% below target, capped at 30% of the monthly fee.\n\n**How do I delete my data?** An organisation owner can request deletion under **Settings → Data →",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -901,7 +901,7 @@
     "text": "do I delete my data?** An organisation owner can request deletion under **Settings → Data → Delete workspace**. Deletion is permanent, completes within 30 days, and removes tickets, attachments, and Insights history.\n\n**Does the API have rate limits?** 120 requests per minute per API token on Growth, 600 on Enterprise. Responses include `X-RateLimit-Remaining`; exceeding the limit returns HTTP 429 with a `Retry-After` header.\n\n**Can I get a demo or training session?** Yes. Growth customers",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -917,7 +917,7 @@
     "text": "429 with a `Retry-After` header.\n\n**Can I get a demo or training session?** Yes. Growth customers receive one 60-minute onboarding session; Enterprise customers receive a tailored training programme and a dedicated success manager. Book through sales@novadesk.example.",
     "metadata": {
       "source": "customer_support_faq.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\customer_support_faq.md",
+      "file_path": "documents/customer_support_faq.md",
       "file_type": "markdown",
       "character_count": 15877,
       "word_count": 2540,
@@ -933,7 +933,7 @@
     "text": "# NovaDesk — Employee Handbook\n\n_Last updated: January 2026. This handbook applies to all permanent employees of NovaDesk in the Toronto and Lisbon offices, and to fully remote employees. Contractors follow the terms of their individual agreements._\n\n## 1. Working Hours\n\nNovaDesk's standard work week is **40 hours**, Monday to Friday. NovaDesk does not use a clock-in system; employees are trusted to manage their own time and are measured on outcomes, not hours at a desk.\n\n- **Core collaboration",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -949,7 +949,7 @@
     "text": "to manage their own time and are measured on outcomes, not hours at a desk.\n\n- **Core collaboration hours** are **10:00–15:00 in the employee's local time zone**. Meetings should be scheduled inside this window whenever possible.\n- Outside core hours, employees may start and finish when it suits them, as long as they attend their team's recurring meetings and respond to urgent customer issues.\n- Employees in the Lisbon office follow the same 40-hour week but observe Portuguese national holidays",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -965,7 +965,7 @@
     "text": "in the Lisbon office follow the same 40-hour week but observe Portuguese national holidays in addition to the global holiday calendar.\n- Overtime is not expected. If a project genuinely requires extra hours, the manager must approve it in advance and the employee should take equivalent time off within four weeks.\n- Employees who work across time zones should record their working hours in their calendar so colleagues can see when they are available.\n\n## 2. Attendance Policy\n\n- Employees are",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -981,7 +981,7 @@
     "text": "calendar so colleagues can see when they are available.\n\n## 2. Attendance Policy\n\n- Employees are expected to be present for scheduled meetings and to keep their calendar accurate.\n- If an employee cannot attend a meeting, they should decline the invitation with a short reason rather than simply not appearing.\n- **Unexplained absence:** if an employee does not appear at work or respond for **two consecutive working days** without notice, their manager will contact them and, if there is still no",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -997,7 +997,7 @@
     "text": "working days** without notice, their manager will contact them and, if there is still no response after a further two days, the People team begins a welfare check.\n- **Lateness** is handled conversationally. Repeated missed customer commitments are treated as a performance matter, not an attendance matter.\n- All absence is recorded in the People portal (people.novadesk.example) so that leave balances stay accurate.\n\n## 3. Remote Work\n\nNovaDesk is hybrid-first. Most employees work **three days",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1013,7 +1013,7 @@
     "text": "stay accurate.\n\n## 3. Remote Work\n\nNovaDesk is hybrid-first. Most employees work **three days per week in the office (Tuesday, Wednesday, Thursday)** and may work remotely on Monday and Friday.\n\n- **Fully remote roles** exist by design (for example, certain engineering and support roles in regions without an office). These are marked as remote in the job description.\n- **Short-term remote work:** any employee may work remotely for up to **8 weeks per calendar year** from any location, with",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1029,7 +1029,7 @@
     "text": "any employee may work remotely for up to **8 weeks per calendar year** from any location, with manager notification at least one week in advance.\n- **Relocation or a permanent remote arrangement** requires approval from the employee's manager and the People team, and may affect salary bands and holiday entitlements.\n- **Working from another country** for more than 30 days in a rolling 12-month period requires Finance and Legal review for tax reasons.\n- Remote employees must have a reliable",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1045,7 +1045,7 @@
     "text": "period requires Finance and Legal review for tax reasons.\n- Remote employees must have a reliable internet connection of at least 25 Mbps down / 5 Mbps up for support and meeting-heavy roles.\n- Remote employees are expected to keep the same core collaboration hours (10:00–15:00 local time) and to be reachable on Slack during them.\n- NovaDesk does not reimburse commuting costs, but does reimburse home internet up to **$40 per month** for fully remote employees.\n\n## 4. Annual Leave\n\n- Permanent",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1061,7 +1061,7 @@
     "text": "home internet up to **$40 per month** for fully remote employees.\n\n## 4. Annual Leave\n\n- Permanent employees receive **25 days of paid vacation per year**, in addition to public holidays.\n- Vacation accrues at **2.08 days per month** and is available to book from the first month of employment.\n- Employees may carry over a maximum of **5 unused vacation days** into the next calendar year; carried days must be used by **31 March** and then expire.\n- Vacation requests of **5 days or fewer** need",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1077,7 +1077,7 @@
     "text": "days must be used by **31 March** and then expire.\n- Vacation requests of **5 days or fewer** need manager approval at least **two weeks** in advance. Requests longer than 5 days need **four weeks** notice.\n- NovaDesk additionally offers **4 \"Nova Days\" per year** — paid wellness days that can be taken with same-day notice and do not require a reason.\n- Vacation does not accrue during unpaid leave.\n- Employees are strongly encouraged to take at least one continuous two-week break each year; the",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1093,7 +1093,7 @@
     "text": "Employees are strongly encouraged to take at least one continuous two-week break each year; the People team flags anyone who has taken fewer than 10 days by 30 September.\n- Untaken vacation is not paid out at the end of employment except where local law requires it.\n\n## 5. Sick Leave\n\n- Employees receive **10 paid sick days per calendar year**. These are separate from vacation and do not carry over.\n- For absences of **up to 3 consecutive days**, no medical certificate is required. The employee",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1109,7 +1109,7 @@
     "text": "For absences of **up to 3 consecutive days**, no medical certificate is required. The employee notifies their manager and records the absence in the People portal.\n- For absences of **more than 3 consecutive days**, a medical certificate must be uploaded to the People portal within 5 working days.\n- Sick leave can be used for an employee's own illness, a medical appointment, or the care of an immediate family member who is ill.\n- If an employee exhausts the 10 days, additional paid leave may be",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1125,7 +1125,7 @@
     "text": "family member who is ill.\n- If an employee exhausts the 10 days, additional paid leave may be granted at the manager's and People team's discretion; unpaid leave or short-term disability may also apply.\n- Employees should not work while on sick leave. Managers must not ask them to.\n- **Mental health** absences are recorded as sick leave and require no explanation beyond \"I am unwell\".\n\n## 6. Probation\n\n- New employees join on a **90-day probation period**.\n- Probation includes structured",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1141,7 +1141,7 @@
     "text": "Probation\n\n- New employees join on a **90-day probation period**.\n- Probation includes structured check-ins: a **day-30 conversation**, a **day-60 conversation**, and a **day-90 probation review** with the manager and a People partner.\n- During probation, the notice period is **2 weeks** on either side.\n- Probation may be extended once, by a maximum of **30 days**, if the manager and People team agree that more evidence is needed. The employee is told in writing before the original end date.\n-",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1157,7 +1157,7 @@
     "text": "agree that more evidence is needed. The employee is told in writing before the original end date.\n- Successful completion of probation is confirmed in writing and recorded in the People portal. It also unlocks the full learning budget and the equipment refresh cycle.\n\n## 7. Equipment Policy\n\n- Every new employee receives a laptop on their first day: a **14-inch MacBook Pro** or a **Lenovo ThinkPad X1 Carbon**, depending on role and preference. Engineering and Design default to macOS; Finance",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1173,7 +1173,7 @@
     "text": "X1 Carbon**, depending on role and preference. Engineering and Design default to macOS; Finance and Support may choose Windows.\n- A monitor, keyboard, mouse, and headset are provided for office and home setups.\n- **Home office stipend:** every new employee receives a one-time **$750** to buy a desk, chair, or other ergonomic equipment. Receipts go to finance@novadesk.example within 60 days of purchase.\n- **Equipment refresh:** laptops are replaced every **3 years**, or earlier if a repair is",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1189,7 +1189,7 @@
     "text": "**Equipment refresh:** laptops are replaced every **3 years**, or earlier if a repair is not possible.\n- Equipment remains NovaDesk property and must be returned within **10 working days** of the employee's last day.\n- Damage or loss should be reported to the People team within 2 working days. Accidental damage is covered; repeated negligence may lead to a replacement charge.\n- Employees must keep the device encrypted, keep the operating system updated, and install only software from approved",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1205,7 +1205,7 @@
     "text": "the device encrypted, keep the operating system updated, and install only software from approved sources. Security questions go to security@novadesk.example.\n\n## 8. Learning and Development\n\n- Each employee has an annual learning budget of **$1,500**, usable for courses, books, conferences, certifications, and coaching. Spend is approved by the manager in advance, and unused budget does not roll over.\n- Employees may take up to **3 paid learning days per year** for courses, exams, or",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1221,7 +1221,7 @@
     "text": "not roll over.\n- Employees may take up to **3 paid learning days per year** for courses, exams, or conferences.\n- Internal learning: a monthly \"Desk Talk\" session where any employee can present something they learned, and a mentoring programme that pairs new joiners with a mentor outside their team for the first 6 months.\n- Conference attendance above $1,500 requires a short written case to the department lead describing what the team will gain.\n- Employees who leave within 6 months of a",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1237,7 +1237,7 @@
     "text": "the department lead describing what the team will gain.\n- Employees who leave within 6 months of a certification costing more than $1,000 may be asked to repay a pro-rated share.\n\n## 9. Performance Reviews\n\n- NovaDesk runs **two formal review cycles per year**: a mid-year review in **June** and an annual review in **December**.\n- Goals are set as **quarterly objectives** agreed with the manager in the first two weeks of each quarter.\n- Reviews combine self-assessment, peer feedback (3–5",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1253,7 +1253,7 @@
     "text": "in the first two weeks of each quarter.\n- Reviews combine self-assessment, peer feedback (3–5 colleagues), and manager assessment, followed by calibration across the department so ratings are consistent.\n- The rating scale has four levels: **Needs Improvement**, **Developing**, **Strong**, and **Exceptional**.\n- Salary and promotion decisions are made in the December cycle and take effect from **1 February**.\n- Managers hold **monthly one-to-one conversations** with each direct report; these",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1269,7 +1269,7 @@
     "text": "**1 February**.\n- Managers hold **monthly one-to-one conversations** with each direct report; these are not status updates and should focus on growth, blockers, and feedback.\n- An employee who receives a **Needs Improvement** rating enters a written 60-day improvement plan with weekly check-ins. The plan is documented and shared with the People team.\n- **Promotion** requires sustained performance at the next level for at least two quarters, a written case from the manager, and approval by the",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1285,7 +1285,7 @@
     "text": "at the next level for at least two quarters, a written case from the manager, and approval by the department lead and People team.\n\n## 10. Resignation and Notice Period\n\n- Employees who resign must give **30 days' written notice** to their manager and the People team (people@novadesk.example). During probation the notice period is **2 weeks**.\n- NovaDesk gives the same notice periods when ending employment, except in cases of gross misconduct, where local law applies.\n- The final working day is",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1301,7 +1301,7 @@
     "text": "except in cases of gross misconduct, where local law applies.\n- The final working day is confirmed in writing. On that day, all equipment, badges, and accounts are returned or deactivated.\n- An **exit interview** with the People team is offered to every departing employee; feedback is shared with leadership only in anonymised form.\n- Final pay, including unused vacation where local law requires it, is processed in the next regular payroll run.\n- Employees must not take confidential customer",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1317,7 +1317,7 @@
     "text": "it, is processed in the next regular payroll run.\n- Employees must not take confidential customer data, source code, or internal documents with them.\n- **Garden leave** may be applied for roles with access to sensitive customer data; the employee remains paid but stops working during the notice period.\n\n## 11. HR Contact Details\n\n- **Email:** people@novadesk.example\n- **Phone:** +1 (416) 555-0121 (Monday to Friday, 09:00–17:00 ET)\n- **People portal:** people.novadesk.example — leave requests,",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1333,7 +1333,7 @@
     "text": "(Monday to Friday, 09:00–17:00 ET)\n- **People portal:** people.novadesk.example — leave requests, payslips, policies, and personal details\n- **Slack:** #people-ops for quick questions; direct messages are fine for confidential matters\n- **Walk-in hours:** Toronto office, 12th floor, Tuesday and Thursday 14:00–16:00 ET\n- **Urgent wellbeing concerns:** contact your manager or the People team immediately; NovaDesk's employee assistance programme is available 24/7 and its number is listed in the",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,
@@ -1349,7 +1349,7 @@
     "text": "NovaDesk's employee assistance programme is available 24/7 and its number is listed in the People portal.\n\nThe People team aims to reply to emailed questions within **one business day** and to leave requests within **two business days**.",
     "metadata": {
       "source": "employee_handbook.md",
-      "file_path": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\documents\\employee_handbook.md",
+      "file_path": "documents/employee_handbook.md",
       "file_type": "markdown",
       "character_count": 10667,
       "word_count": 1703,

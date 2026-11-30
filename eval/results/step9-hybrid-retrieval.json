@@ -5,7 +5,7 @@
   "min_score": 0.3,
   "keyword_bonus": 0.2,
   "retrieval_only": true,
-  "eval_set": "C:\\Users\\AA COMPUTER\\OneDrive\\Desktop\\my-first-project\\Document AI — RAG Chatbot\\document-ai-rag\\eval\\questions.json",
+  "eval_set": "eval/questions.json",
   "summary": {
     "questions": 11,
     "passed": 11,
