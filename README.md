@@ -47,7 +47,7 @@ source .venv/bin/activate
 
 # 3. Install dependencies - TWO commands, in this order
 pip install --only-binary=:all: --no-deps langchain-core==1.8.4
-pip install --only-binary=:all: -r requirements.txt
+pip install --only-binary=:all: --no-deps -r requirements.txt
 ```
 
 Your prompt shows `(.venv)` when the environment is active. To leave it, run `deactivate`.
@@ -56,9 +56,14 @@ Two install notes are worth knowing, and both are explained in the comments insi
 
 - **`--only-binary=:all:`** — this machine has no C compiler, so every package must arrive as a
   ready-made wheel rather than being built from source.
-- **The two-step install** — `langchain-core` pulls in `langsmith`, which needs `zstandard`, and no
-  Python 3.15 wheel exists for it yet. Step 1 installs `langchain-core` without its dependencies to
-  skip that chain; nothing in this project uses `langsmith`.
+- **The two-step install, `--no-deps` on both** — `langchain-core` pulls in `langsmith`, which needs
+  `zstandard`, and no Python 3.15 wheel exists for it yet. Step 1 alone does not avoid it: pip
+  re-resolves `langchain-core` when it reads the file, backtracks through older versions whose
+  `uuid-utils<1.0` clashes with the pinned 1.2.0, and stops with `ResolutionImpossible` (checked on a
+  fresh clone). Every package the project needs is pinned in `requirements.txt`, so installing the
+  file without dependency resolution gives the environment this was tested against; nothing in this
+  project imports `langsmith`, `langchain-protocol` or `httpx`, which are the only things `pip check`
+  then reports as missing.
 
 ## The first embeddings run
 

@@ -3,15 +3,19 @@
 # TWO-STEP INSTALL (needed on Python 3.15, which is what this machine runs):
 #
 #   1) python -m pip install --only-binary=:all: --no-deps langchain-core==1.8.4
-#   2) python -m pip install --only-binary=:all: -r requirements.txt
+#   2) python -m pip install --only-binary=:all: --no-deps -r requirements.txt
 #
-# WHY the extra flag on step 1:
+# WHY --no-deps on BOTH commands:
 #   langchain-core declares `langsmith`, which declares `zstandard`. There is no
 #   ready-made Python 3.15 wheel for zstandard and this machine has no C compiler,
 #   so a normal `pip install langchain-core` tries to build it and fails.
-#   langsmith is only used to send LLM traces to an optional cloud dashboard. The
-#   document loader never imports it, so skipping it is safe. Re-check this when
-#   we reach the LLM step.
+#   Step 1 alone is not enough, which a fresh clone showed: when step 2 reads this
+#   file, pip re-resolves langchain-core, cannot accept 1.8.4 (langsmith),
+#   backtracks to versions that require uuid-utils<1.0, and stops with
+#   ResolutionImpossible against the 1.2.0 pin below. Everything the project needs
+#   is listed here, so step 2 installs the file without resolving dependencies and
+#   reproduces the tested environment. `pip check` then reports langsmith,
+#   langchain-protocol and httpx, and this project imports none of them.
 
 # --- Step 1: file and config helpers ---
 python-dotenv==1.1.0
