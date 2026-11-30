@@ -90,6 +90,22 @@ def find_markdown_files(documents_dir: Path) -> list[Path]:
     return sorted(markdown_files)
 
 
+def portable_path(file_path: Path) -> str:
+    """The path to `file_path` relative to the project folder, as text.
+
+    An absolute path carries the user name and folder layout of the machine that
+    built the index. Those paths are stored next to the chunks and the store is
+    committed, so an absolute path would publish them with the repository: the
+    first version of this index did exactly that. A file inside the project is
+    recorded as `documents/report.md`; anything outside the project, which cannot
+    be expressed relatively, falls back to its file name.
+    """
+    try:
+        return file_path.resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+    except ValueError:
+        return file_path.name
+
+
 def load_document(file_path: Path) -> Document:
     """Read one Markdown file and return it as a single LangChain `Document`.
 
@@ -108,7 +124,7 @@ def load_document(file_path: Path) -> Document:
 
     metadata = {
         "source": file_path.name,           # e.g. "company_profile.md" (source reference)
-        "file_path": str(file_path),        # full path, useful for debugging
+        "file_path": portable_path(file_path),  # relative, never the absolute path
         "file_type": "markdown",
         "character_count": len(content),
         "word_count": len(content.split()),
