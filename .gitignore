@@ -21,6 +21,8 @@ __pycache__/
 
 # Secrets — never commit API keys
 .env
+# Hugging Face write token used once to publish the Space (see README)
+hf_token.txt
 .env.local
 .env.*.local
 # The template is safe to commit; the real files are not.

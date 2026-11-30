@@ -89,8 +89,9 @@ annotated-doc==0.0.7
 colorama==0.4.6
 setuptools==84.2.1
 
-# Windows-only fix, see the note below.
-msvc-runtime==14.51.36231
+# Windows-only fix, see the note below. The marker keeps Linux (the Docker image)
+# from trying to install a wheel that only exists for Windows.
+msvc-runtime==14.51.36231; sys_platform == "win32"
 
 # --- Step 10: the Docly web interface (Streamlit) ---
 # Streamlit renders the page; pandas/altair/pyarrow are its own dependencies and
