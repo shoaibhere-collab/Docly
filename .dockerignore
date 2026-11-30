@@ -1,0 +1,22 @@
+# Never ship the local environment or secrets in the image.
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Caches and noise
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.git/
+.gitignore
+*.log
+
+# Local-only data
+data/uploads/*
+_wheels/
+eval/results/

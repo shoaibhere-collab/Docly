@@ -1,22 +1,64 @@
+# ---------------------------------------------------------------------------
+# Docly — ignored files.
+#
+# Rule of thumb: anything generated locally, anything large, and anything secret
+# stays out of git. Everything the app needs to run is tracked.
+# ---------------------------------------------------------------------------
+
 # Virtual environment
 .venv/
 venv/
+env/
 
-# Python cache
+# Python bytecode and caches
 __pycache__/
 *.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
 
 # Secrets — never commit API keys
 .env
 .env.local
+.env.*.local
+# The template is safe to commit; the real files are not.
+!.env.example
+.streamlit/secrets.toml
 
-# Uploaded documents, converted to Markdown by the UI (the three seeded
-# NovaDesk documents stay tracked; uploads are local user data)
+# Local wheels kept for offline installs (torch, msvc-runtime)
+_wheels/
+
+# Uploaded documents, converted to Markdown by the UI. The three seeded NovaDesk
+# documents stay tracked; uploads are local user data.
 documents/*.pdf.md
 documents/*.txt.md
 
-# Generated data
-data/vectorstore/*
-!data/vectorstore/.gitkeep
+# Uploaded originals (only the Markdown above is indexed)
 data/uploads/*
 !data/uploads/.gitkeep
+
+# Generated vector store. The seeded 85-chunk index IS tracked (226 KB) so a
+# fresh clone and the deployed demo answer questions with no build step; any
+# other file here is generated locally and ignored.
+data/vectorstore/*
+!data/vectorstore/.gitkeep
+!data/vectorstore/vectors.npy
+!data/vectorstore/records.json
+!data/vectorstore/manifest.json
+
+# Logs and screenshots taken during local checks
+*.log
+logs/
+
+# Local design references that informed the interface (not used by any code)
+chatbot ui.md/
+logo.md/
+
+# Editor and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
