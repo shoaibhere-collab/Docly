@@ -30,8 +30,13 @@ charset-normalizer==3.5.3
 idna==3.20
 urllib3==2.8.0
 
-# --- Step 2: dependencies of langchain-core's Document class ---
-# (langchain-core itself is installed by command 1 above)
+# --- Step 2: langchain-core and the dependencies of its Document class ---
+# Command 1 above installs langchain-core with --no-deps, so it used to be absent
+# from this file. It is listed here as well because a host that runs a single
+# plain `pip install -r requirements.txt` (Streamlit Community Cloud) would
+# otherwise install everything except langchain-core and fail on the first import.
+# Repeating the same version in step 2 is a no-op.
+langchain-core==1.8.4
 pydantic==2.14.4
 pydantic-core==2.50.5
 annotated-types==0.8.0
